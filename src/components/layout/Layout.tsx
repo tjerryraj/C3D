@@ -2,7 +2,7 @@ import { Box } from '@mui/material';
 import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import TopBar from './TopBar';
-import C3FloatingChat from '../assistant/C3FloatingChat';
+import C3FloatingChat from '../assistant/C3AssistantFloatingChat';
 
 export default function Layout() {
   const location = useLocation();

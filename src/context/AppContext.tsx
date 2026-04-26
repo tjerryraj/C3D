@@ -28,6 +28,48 @@ type Action =
   | { type: 'SET_SELECTED_VESSEL'; payload: string | null }
   | { type: 'ACKNOWLEDGE_ANOMALY'; payload: string };
 
+const _now = Date.now();
+const initialC3Messages: C3Message[] = [
+  {
+    id: 'c3_init_r1',
+    role: 'assistant',
+    content: `**Pattern detected — AIS Dark Period threshold review**\n\nAnalysis of recent Singapore Strait transits shows vessels successfully evading detection by maintaining AIS dark periods of **1.5–3 hours** — below the current 4-hour trigger. I recommend lowering the minimum dark duration to **2 hours** to close this gap. At current traffic density, modelled false positive rate increases by approximately 8%, which I assess as acceptable given the detection uplift.`,
+    timestamp: new Date(_now - 1000 * 60 * 18).toISOString(),
+    recommendation: {
+      type: 'modify_rule',
+      title: 'Tighten AIS Dark Period — 4 h → 2 h',
+      rationale: 'Recent Singapore Strait AIS gap events involve dark periods of 1.5–3 h, below the current 4 h trigger. Lowering the threshold captures these short evasion windows with manageable false-positive impact (~8% increase at current traffic density).',
+      details: {
+        id: 'rule_ais_dark',
+        parameters: [
+          { key: 'minHours', label: 'Minimum Dark Duration', value: 2, unit: 'hours', min: 1, max: 24, step: 1 },
+        ],
+      },
+      status: 'pending',
+    },
+  },
+  {
+    id: 'c3_init_r2',
+    role: 'assistant',
+    content: `**Cable corridor detection gap identified**\n\nReview of BOLTARIS and DA YANG YI HAO tracks shows both vessels approached within **1.8 nm** of the APCN-2 route before the current 1.5 nm threshold activated. The 2-hour dwell requirement also delayed alerts by approximately 47 minutes on both tracks.\n\nI recommend expanding the proximity radius to **2.0 nm** and reducing the minimum dwell time to **1 hour**. This would have triggered alerts 47 minutes earlier on both vessels.`,
+    timestamp: new Date(_now - 1000 * 60 * 7).toISOString(),
+    recommendation: {
+      type: 'modify_rule',
+      title: 'Expand Cable Corridor Detection Envelope',
+      rationale: 'BOLTARIS and DA YANG YI HAO both approached within 1.8 nm of APCN-2 before the 1.5 nm threshold activated. The 2-hour dwell requirement delayed alerts by ~47 minutes. Expanding proximity to 2 nm and reducing dwell to 1 h closes both gaps.',
+      details: {
+        id: 'rule_cable_proximity',
+        parameters: [
+          { key: 'proximityNm', label: 'Cable Proximity Radius', value: 2.0, unit: 'nm', min: 0.5, max: 5, step: 0.5 },
+          { key: 'minHours', label: 'Minimum Dwell Duration', value: 1, unit: 'hours', min: 1, max: 8, step: 1 },
+          { key: 'maxSpeedKnots', label: 'Speed Threshold', value: 2.0, unit: 'knots', min: 0.5, max: 5.0, step: 0.5 },
+        ],
+      },
+      status: 'pending',
+    },
+  },
+];
+
 const initialState: AppState = {
   vessels: initialVessels,
   anomalyRules: initialAnomalyRules,
@@ -35,7 +77,7 @@ const initialState: AppState = {
   anomalyEvents: [],
   incidentEvents: [],
   newsArticles: initialNewsArticles,
-  c3Messages: [],
+  c3Messages: initialC3Messages,
   selectedVesselId: null,
   demoRunning: false,
   demoStep: 0,
@@ -264,6 +306,21 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       timestamp: new Date().toISOString(),
     };
     dispatch({ type: 'ADD_C3_MESSAGE', payload: userMsg });
+
+    if (recommendation?.type === 'modify_rule') {
+      const d = recommendation.details as { id?: string } & Record<string, unknown>;
+      if (d.id) {
+        dispatch({
+          type: 'UPDATE_ANOMALY_RULE',
+          payload: {
+            id: d.id as string,
+            updates: {
+              ...(Array.isArray(d.parameters) && { parameters: d.parameters as AnomalyRule['parameters'] }),
+            },
+          },
+        });
+      }
+    }
 
     if (recommendation?.type === 'new_rule') {
       const d = recommendation.details as Partial<AnomalyRule>;

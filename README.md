@@ -1,6 +1,6 @@
-# C3 Maritime Security Intelligence Platform
+# Maritime Security C3 System
 
-A real-time maritime threat intelligence platform for monitoring vessel behaviour, detecting anomalies, and managing intelligence gaps across Southeast Asian waters. Powered by an integrated AI assistant (C3) that analyses patterns, proposes detection rules, and supports human-in-the-loop decision-making.
+A real-time maritime security C3 systems that sensemake threat intelligence for monitoring vessel behaviour, detecting anomalies, and managing intelligence gaps across Southeast Asian waters. Powered by an integrated AI assistant (C3 Assistant) that analyses patterns, proposes detection rules, and supports human-in-the-loop decision-making.
 
 ---
 
@@ -24,8 +24,8 @@ Full-screen maritime map as the primary operations view. Includes:
 - Shipping lane overlays, submarine cable routes, risk zones, and port infrastructure
 - Layer visibility controls to toggle each overlay on/off
 - Statistics strip (active anomalies, high-priority contacts, incidents)
-- Breaking news banner with automatic C3 assessment
-- C3 notification panel showing the latest AI intelligence update
+- Breaking news banner with automatic C3 Assistant's assessment
+- C3 Assistant notification panel showing the latest AI intelligence update
 
 ### Vessel of Interest (VOI) Tracker
 Detailed vessel browser ranked by threat score. For each vessel:
@@ -39,7 +39,7 @@ Full control over the detection rule library:
 - Enable/disable rules and adjust weights
 - 20+ rules across seven categories: `movement`, `identity`, `operational`, `cargo`, `crew`, `association`, `infrastructure`
 - Statistics strip showing total rules, active rules, events today, and C3-recommended rules
-- Accept or reject C3-proposed new rules directly from the manager
+- Accept or reject C3 Assistant's recommendations of new rules directly from the manager
 
 ### Threat Assessment
 Scenario-based composite scoring engine:
@@ -49,7 +49,7 @@ Scenario-based composite scoring engine:
 - Modify thresholds and accept C3 scenario reconfiguration recommendations
 
 ### Intelligence Feed
-Open-source news articles enriched with C3 analysis:
+Open-source news articles enriched with C3 Assistant analysis:
 - Relevance tagging (high / medium / low) with region and scenario cross-references
 - Related vessel chips linking directly to VOI profiles
 - C3 Assistant Intelligence Summary panel aggregating key trends
@@ -64,7 +64,7 @@ Relational intelligence across five entity types:
 - **Cargo** — hazard class, shipper/consignee, verification status
 
 ### Information Gap Analysis
-Intelligence collection gap tracker powered by continuous C3 scanning:
+Intelligence collection gap tracker powered by continuous C3 Assistant scanning:
 - Gaps categorised by priority (critical / high / medium / low) and type (`vessel_intel`, `ais_gap`, `news_followup`, `infrastructure`, `collection_req`)
 - Per-gap C3 Assistant analysis with numbered suggested collection actions
 - Related entity chips (vessel, news article) with direct navigation
@@ -72,7 +72,7 @@ Intelligence collection gap tracker powered by continuous C3 scanning:
 - Live scanning animation with last-scan timestamp and re-scan trigger
 
 ### C3 Assistant
-Floating AI chat widget available on every page:
+Floating chat widget available on every page:
 - Context-aware responses to natural-language queries (piracy risk, shadow fleet status, cable threats)
 - Structured recommendations for new anomaly rules and scenario threshold changes
 - Accept / Reject / Edit workflow with confirmation messages
@@ -83,16 +83,16 @@ Floating AI chat widget available on every page:
 
 ## Demo Mode
 
-A scripted scenario unfolds automatically when Demo Mode is activated from the top bar. The sequence includes:
+System backend mocked with a scripted scenario that unfolds automatically when Demo Mode is activated from the top bar. The sequence includes:
 
 1. AIS status change on a known shadow fleet tanker
 2. Cable-proximity alert on a survey vessel loitering over the APCN-2 route
 3. Breaking news: Iran Hormuz closure threat
-4. C3 recommendation to elevate shadow fleet scenario weights
+4. C3 Assistant recommendation to elevate shadow fleet scenario weights
 5. Piracy incident in the Singapore Strait
 6. Coordinated cable + kinetic incident trigger
-7. C3 proposal for a new Multi-Domain Incident Correlation rule
-8. C3 recommendation to lower the Hybrid Maritime scenario critical threshold
+7. C3 Assistant recommendation for a new Multi-Domain Incident Correlation rule
+8. C3 Assistant recommendation to lower the Hybrid Maritime scenario critical threshold
 
 Each step fires at a fixed delay (up to ~90 seconds) so the full scenario can be demonstrated in under two minutes.
 
@@ -245,7 +245,7 @@ Each scenario applies different weight multipliers to the underlying rules. A ve
 
 ## C3 Assistant
 
-C3 is a semi-autonomous AI assistant integrated throughout the platform. It:
+C3 Assistant is a semi-autonomous AI assistant integrated throughout the platform. It:
 
 - **Monitors** all vessel activity, news articles, and anomaly events
 - **Analyses** patterns and generates natural-language intelligence assessments

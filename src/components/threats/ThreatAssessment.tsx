@@ -180,6 +180,117 @@ function VesselThreatBreakdown({ vessel }: { vessel: Vessel }) {
   );
 }
 
+// ── Scenario Rule Weights Accordion (editable multipliers) ───────────────────
+function ScenarioWeightsAccordion({ scenario }: { scenario: ThreatScenario }) {
+  const { state, dispatch } = useApp();
+
+  const updateMultiplier = (ruleId: string, value: number) => {
+    dispatch({
+      type: 'UPDATE_THREAT_SCENARIO',
+      payload: {
+        id: scenario.id,
+        updates: {
+          ruleWeights: { ...scenario.ruleWeights, [ruleId]: Math.round(value * 10) / 10 },
+          lastModified: new Date().toISOString(),
+        },
+      },
+    });
+  };
+
+  const entries = Object.entries(scenario.ruleWeights);
+
+  return (
+    <Accordion sx={{ mb: 1, border: `1px solid ${scenario.color}22` }}>
+      <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+          <Typography>{scenario.icon}</Typography>
+          <Typography variant="subtitle2" fontWeight={700}>{scenario.name}</Typography>
+          <Chip
+            label={`${entries.length} rule${entries.length !== 1 ? 's' : ''}`}
+            size="small"
+            sx={{ fontSize: '0.62rem' }}
+          />
+        </Box>
+      </AccordionSummary>
+      <AccordionDetails sx={{ p: 0 }}>
+        <Table size="small">
+          <TableHead>
+            <TableRow>
+              <TableCell sx={{ pl: 2 }}>Rule</TableCell>
+              <TableCell>Category</TableCell>
+              <TableCell>Base&nbsp;Wt</TableCell>
+              <TableCell sx={{ minWidth: 240 }}>Scenario Multiplier</TableCell>
+              <TableCell>Effective&nbsp;Wt</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {entries.map(([ruleId, multiplier]) => {
+              const rule = state.anomalyRules.find(r => r.id === ruleId);
+              if (!rule) return null;
+              const effective = Math.round(rule.weight * multiplier);
+              const effectiveColor = effective >= 100 ? '#EF5350' : effective >= 70 ? '#FFA726' : '#66BB6A';
+              return (
+                <TableRow
+                  key={ruleId}
+                  sx={{ '&:hover': { background: 'rgba(255,255,255,0.025)' } }}
+                >
+                  <TableCell sx={{ pl: 2 }}>
+                    <Typography variant="caption" fontWeight={500}>{rule.name}</Typography>
+                  </TableCell>
+
+                  <TableCell>
+                    <Chip label={rule.category} size="small" sx={{ fontSize: '0.6rem', height: 16 }} />
+                  </TableCell>
+
+                  <TableCell>
+                    <Typography variant="caption" color="text.secondary">{rule.weight}</Typography>
+                  </TableCell>
+
+                  {/* ── Editable multiplier ──────────────────────────── */}
+                  <TableCell sx={{ pr: 2 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <Slider
+                        value={multiplier}
+                        min={0.5}
+                        max={3.0}
+                        step={0.1}
+                        onChange={(_, v) => updateMultiplier(ruleId, v as number)}
+                        size="small"
+                        valueLabelDisplay="auto"
+                        valueLabelFormat={v => `×${(v as number).toFixed(1)}`}
+                        sx={{
+                          flex: 1,
+                          color: scenario.color,
+                          '& .MuiSlider-thumb': { width: 10, height: 10 },
+                          '& .MuiSlider-track': { height: 3 },
+                          '& .MuiSlider-rail': { height: 3, opacity: 0.2 },
+                          py: 0.5,
+                        }}
+                      />
+                      <Typography
+                        variant="caption"
+                        sx={{ color: scenario.color, fontWeight: 700, minWidth: 34, textAlign: 'right' }}
+                      >
+                        ×{multiplier.toFixed(1)}
+                      </Typography>
+                    </Box>
+                  </TableCell>
+
+                  <TableCell>
+                    <Typography variant="caption" fontWeight={700} sx={{ color: effectiveColor }}>
+                      {effective}
+                    </Typography>
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      </AccordionDetails>
+    </Accordion>
+  );
+}
+
 export default function ThreatAssessment() {
   const { state } = useApp();
   const { vessels, threatScenarios } = state;
@@ -232,56 +343,13 @@ export default function ThreatAssessment() {
           )}
         </Grid>
 
-        {/* Scenario Rules Weights Editor */}
+        {/* Scenario Rule Weights — editable multipliers */}
         <Grid item xs={12}>
           <Typography variant="subtitle1" fontWeight={700} sx={{ mb: 1.5 }}>
             Scenario Rule Weights
           </Typography>
           {threatScenarios.map(scenario => (
-            <Accordion key={scenario.id} sx={{ mb: 1, border: `1px solid ${scenario.color}22` }}>
-              <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                  <Typography>{scenario.icon}</Typography>
-                  <Typography variant="subtitle2" fontWeight={700}>{scenario.name}</Typography>
-                  <Chip label={`${Object.keys(scenario.ruleWeights).length} rules`} size="small" sx={{ fontSize: '0.62rem' }} />
-                </Box>
-              </AccordionSummary>
-              <AccordionDetails>
-                <Table size="small">
-                  <TableHead>
-                    <TableRow>
-                      <TableCell>Rule</TableCell>
-                      <TableCell>Category</TableCell>
-                      <TableCell>Base Weight</TableCell>
-                      <TableCell>Scenario Multiplier</TableCell>
-                      <TableCell>Effective Weight</TableCell>
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {Object.entries(scenario.ruleWeights).map(([ruleId, multiplier]) => {
-                      const rule = state.anomalyRules.find(r => r.id === ruleId);
-                      if (!rule) return null;
-                      const effective = Math.round(rule.weight * multiplier);
-                      return (
-                        <TableRow key={ruleId}>
-                          <TableCell><Typography variant="caption" fontWeight={500}>{rule.name}</Typography></TableCell>
-                          <TableCell>
-                            <Chip label={rule.category} size="small" sx={{ fontSize: '0.6rem', height: 16 }} />
-                          </TableCell>
-                          <TableCell><Typography variant="caption">{rule.weight}</Typography></TableCell>
-                          <TableCell><Typography variant="caption" sx={{ color: '#FFA726' }}>×{multiplier}</Typography></TableCell>
-                          <TableCell>
-                            <Typography variant="caption" fontWeight={700} sx={{ color: effective >= 100 ? '#EF5350' : effective >= 70 ? '#FFA726' : '#66BB6A' }}>
-                              {effective}
-                            </Typography>
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })}
-                  </TableBody>
-                </Table>
-              </AccordionDetails>
-            </Accordion>
+            <ScenarioWeightsAccordion key={scenario.id} scenario={scenario} />
           ))}
         </Grid>
       </Grid>

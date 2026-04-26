@@ -51,6 +51,16 @@ export interface VesselHistoryPoint {
   aisStatus: AisStatus;
 }
 
+export interface RuleParameter {
+  key: string;
+  label: string;
+  value: number;
+  unit: string;
+  min: number;
+  max: number;
+  step: number;
+}
+
 export interface AnomalyRule {
   id: string;
   name: string;
@@ -62,6 +72,7 @@ export interface AnomalyRule {
   lastTriggered: string | null;
   totalTriggers: number;
   thresholds?: Record<string, number>;
+  parameters?: RuleParameter[];
   isNew?: boolean;
   recommendedBy?: 'user' | 'c3';
 }

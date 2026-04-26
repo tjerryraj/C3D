@@ -66,17 +66,17 @@ function LayerControlPanel({ visibility, onChange }: LayerControlPanelProps) {
       sx={{
         position: 'absolute',
         top: 80,
-        right: 12,
+        left: 12,
         zIndex: 1200,
         display: 'flex',
         flexDirection: 'column',
-        alignItems: 'flex-end',
+        alignItems: 'flex-start',
         gap: 0,
         pointerEvents: 'none',
       }}
     >
       {/* Toggle button */}
-      <Tooltip title={open ? 'Hide layer controls' : 'Layer controls'} placement="left">
+      <Tooltip title={open ? 'Hide layer controls' : 'Layer controls'} placement="right">
         <Box
           onClick={() => setOpen(o => !o)}
           sx={{

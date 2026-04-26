@@ -9,7 +9,6 @@ import DirectionsBoatIcon from '@mui/icons-material/DirectionsBoat';
 import GpsFixedIcon from '@mui/icons-material/GpsFixed';
 import ShieldIcon from '@mui/icons-material/Shield';
 import ArticleIcon from '@mui/icons-material/Article';
-import WarningAmberIcon from '@mui/icons-material/WarningAmber';
 import AccountTreeIcon from '@mui/icons-material/AccountTree';
 import ManageSearchIcon from '@mui/icons-material/ManageSearch';
 import { useApp } from '../../context/AppContext';
@@ -35,7 +34,6 @@ export default function Sidebar() {
   const [collapsed, setCollapsed] = useState(false);
 
   const unreadNews = state.newsArticles.filter(a => !a.read).length;
-  const criticalVessels = state.vessels.filter(v => v.threatLevel === 'critical').length;
   const openGaps = getInitialGapBadgeCount();
 
   return (
@@ -86,23 +84,6 @@ export default function Sidebar() {
           </Box>
         )}
       </Box>
-
-      {/* Critical alert banner */}
-      {criticalVessels > 0 && (
-        <Box sx={{
-          mx: 1, mt: 1, p: 1, borderRadius: 1,
-          background: 'rgba(239,83,80,0.2)',
-          border: '1px solid rgba(239,83,80,0.4)',
-          display: 'flex', alignItems: 'center', gap: 1,
-        }}>
-          <WarningAmberIcon sx={{ fontSize: 16, color: '#EF5350', flexShrink: 0 }} />
-          {!collapsed && (
-            <Typography variant="caption" sx={{ color: '#EF5350', fontWeight: 600 }}>
-              {criticalVessels} CRITICAL vessel{criticalVessels > 1 ? 's' : ''}
-            </Typography>
-          )}
-        </Box>
-      )}
 
       <List sx={{ flex: 1, pt: 1 }}>
         {navItems.map(item => {

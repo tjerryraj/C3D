@@ -11,6 +11,7 @@ import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import WarningAmberIcon from '@mui/icons-material/WarningAmber';
 import NewReleasesIcon from '@mui/icons-material/NewReleases';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import DoneAllIcon from '@mui/icons-material/DoneAll';
 import CancelIcon from '@mui/icons-material/Cancel';
 import NotificationsActiveIcon from '@mui/icons-material/NotificationsActive';
 import { useApp } from '../../context/AppContext';
@@ -182,6 +183,21 @@ export function AlertFeedPanel() {
 
   const unacked = allAlerts.filter(a => !a.acknowledged).length;
 
+  const acknowledge = (alert: typeof allAlerts[0]) => {
+    if (alert.acknowledged) return;
+    if (alert.kind === 'incident') {
+      dispatch({ type: 'ACKNOWLEDGE_INCIDENT', payload: alert.id });
+    } else {
+      dispatch({ type: 'ACKNOWLEDGE_ANOMALY', payload: alert.id });
+    }
+  };
+
+  const acknowledgeAll = () => {
+    allAlerts.forEach(alert => {
+      if (!alert.acknowledged) acknowledge(alert);
+    });
+  };
+
   return (
     <Paper sx={{
       position: 'absolute', top: state.breakingNewsId ? 44 : 8, right: 8, zIndex: 1100,
@@ -191,41 +207,86 @@ export function AlertFeedPanel() {
       border: '1px solid rgba(41,182,246,0.2)',
       maxHeight: 'calc(100vh - 120px)',
     }}>
-      <Box sx={{ px: 1.5, py: 1, display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid rgba(41,182,246,0.1)' }}>
+      {/* ── Header ─────────────────────────────────────────────────────── */}
+      <Box sx={{
+        px: 1.5, py: 1,
+        display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+        borderBottom: '1px solid rgba(41,182,246,0.1)',
+      }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <WarningAmberIcon sx={{ fontSize: 14, color: '#FFA726' }} />
-          <Typography variant="caption" fontWeight={700} sx={{ letterSpacing: '0.06em', textTransform: 'uppercase', fontSize: '0.7rem' }}>
+          <Typography variant="caption" fontWeight={700}
+            sx={{ letterSpacing: '0.06em', textTransform: 'uppercase', fontSize: '0.7rem' }}>
             Alert Feed
           </Typography>
-          {unacked > 0 && <Chip label={unacked} size="small" color="error" sx={{ height: 16, fontSize: '0.6rem', fontWeight: 700, minWidth: 16 }} />}
+          {unacked > 0 && (
+            <Chip
+              label={unacked}
+              size="small"
+              color="error"
+              sx={{ height: 16, fontSize: '0.6rem', fontWeight: 700, minWidth: 16 }}
+            />
+          )}
         </Box>
-        <IconButton size="small" onClick={() => setExpanded(e => !e)} sx={{ p: 0.3 }}>
-          {expanded ? <ExpandLessIcon sx={{ fontSize: 14 }} /> : <ExpandMoreIcon sx={{ fontSize: 14 }} />}
-        </IconButton>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.25 }}>
+          {unacked > 0 && (
+            <Tooltip title="Acknowledge all">
+              <IconButton size="small" onClick={acknowledgeAll} sx={{ p: 0.4 }}>
+                <DoneAllIcon sx={{ fontSize: 13, color: '#66BB6A' }} />
+              </IconButton>
+            </Tooltip>
+          )}
+          <IconButton size="small" onClick={() => setExpanded(e => !e)} sx={{ p: 0.3 }}>
+            {expanded ? <ExpandLessIcon sx={{ fontSize: 14 }} /> : <ExpandMoreIcon sx={{ fontSize: 14 }} />}
+          </IconButton>
+        </Box>
       </Box>
 
       <Collapse in={expanded}>
         {allAlerts.length === 0 ? (
           <Box sx={{ py: 3, textAlign: 'center' }}>
-            <Typography variant="caption" color="text.secondary">No alerts. Start Demo Mode to simulate.</Typography>
+            <Typography variant="caption" color="text.secondary">
+              No alerts. Start Demo Mode to simulate.
+            </Typography>
           </Box>
         ) : (
-          <Box sx={{ maxHeight: 'calc(100vh - 200px)', overflow: 'auto' }}>
+          <Box sx={{ maxHeight: 'calc(100vh - 200px)', overflowY: 'auto' }}>
             {allAlerts.map((alert, idx) => (
               <Box key={alert.id}>
                 {idx > 0 && <Divider sx={{ opacity: 0.15 }} />}
-                <Box sx={{
-                  px: 1.5, py: 1,
-                  background: alert.acknowledged ? 'transparent' : 'rgba(255,167,38,0.04)',
-                  cursor: 'default',
-                }}>
+                <Box
+                  onClick={() => acknowledge(alert)}
+                  sx={{
+                    px: 1.5, py: 1,
+                    background: alert.acknowledged ? 'transparent' : 'rgba(255,167,38,0.05)',
+                    cursor: alert.acknowledged ? 'default' : 'pointer',
+                    transition: 'background 0.15s',
+                    '&:hover': alert.acknowledged ? {} : {
+                      background: 'rgba(255,167,38,0.12)',
+                    },
+                  }}
+                >
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 0.5 }}>
                     <Box sx={{ flex: 1, minWidth: 0 }}>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 0.2 }}>
-                        {!alert.acknowledged && (
-                          <Box sx={{ width: 5, height: 5, borderRadius: '50%', background: '#FFA726', flexShrink: 0 }} />
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6, mb: 0.2 }}>
+                        {alert.acknowledged ? (
+                          <CheckCircleIcon sx={{ fontSize: 9, color: '#66BB6A', flexShrink: 0 }} />
+                        ) : (
+                          <Box sx={{
+                            width: 5, height: 5, borderRadius: '50%',
+                            background: '#FFA726', flexShrink: 0,
+                            boxShadow: '0 0 4px #FFA726',
+                            animation: 'pulse 2s infinite',
+                          }} />
                         )}
-                        <Typography variant="caption" fontWeight={700} sx={{ fontSize: '0.72rem', lineHeight: 1.2 }}>
+                        <Typography
+                          variant="caption"
+                          fontWeight={700}
+                          sx={{
+                            fontSize: '0.72rem', lineHeight: 1.2,
+                            color: alert.acknowledged ? 'text.secondary' : 'text.primary',
+                          }}
+                        >
                           {alert.kind === 'incident'
                             ? INCIDENT_LABEL[(alert as typeof incidentEvents[0]).type]
                             : (alert as typeof anomalyEvents[0]).ruleName}
@@ -237,6 +298,7 @@ export function AlertFeedPanel() {
                           : (alert as typeof anomalyEvents[0]).vesselName}
                       </Typography>
                     </Box>
+
                     <Box sx={{ textAlign: 'right', flexShrink: 0 }}>
                       <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.62rem' }}>
                         {format(new Date(alert.timestamp), 'HH:mm:ss')}
@@ -246,12 +308,26 @@ export function AlertFeedPanel() {
                         size="small"
                         sx={{
                           display: 'block', fontSize: '0.55rem', height: 14, fontWeight: 700, mt: 0.3,
-                          color: THREAT_COLOR[alert.severity as ThreatLevel],
-                          background: `${THREAT_COLOR[alert.severity as ThreatLevel]}18`,
+                          color: alert.acknowledged
+                            ? 'text.disabled'
+                            : THREAT_COLOR[alert.severity as ThreatLevel],
+                          background: alert.acknowledged
+                            ? 'rgba(255,255,255,0.06)'
+                            : `${THREAT_COLOR[alert.severity as ThreatLevel]}18`,
                         }}
                       />
                     </Box>
                   </Box>
+
+                  {/* Acknowledge hint — only on unacknowledged rows */}
+                  {!alert.acknowledged && (
+                    <Typography variant="caption" sx={{
+                      fontSize: '0.6rem', color: 'rgba(255,255,255,0.28)',
+                      display: 'block', mt: 0.4, textAlign: 'right',
+                    }}>
+                      Click to acknowledge
+                    </Typography>
+                  )}
                 </Box>
               </Box>
             ))}

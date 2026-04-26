@@ -12,6 +12,9 @@ export const initialAnomalyRules: AnomalyRule[] = [
     lastTriggered: new Date(Date.now() - 1000 * 60 * 60 * 3).toISOString(),
     totalTriggers: 12,
     thresholds: { minHours: 4 },
+    parameters: [
+      { key: 'minHours', label: 'Minimum Dark Duration', value: 4, unit: 'hours', min: 1, max: 24, step: 1 },
+    ],
   },
   {
     id: 'rule_loitering',
@@ -24,11 +27,15 @@ export const initialAnomalyRules: AnomalyRule[] = [
     lastTriggered: new Date(Date.now() - 1000 * 60 * 30).toISOString(),
     totalTriggers: 8,
     thresholds: { minHours: 3, maxSpeedKnots: 1.5 },
+    parameters: [
+      { key: 'maxSpeedKnots', label: 'Speed Threshold', value: 1.5, unit: 'knots', min: 0.5, max: 4.0, step: 0.5 },
+      { key: 'minHours', label: 'Minimum Duration', value: 3, unit: 'hours', min: 1, max: 12, step: 0.5 },
+    ],
   },
   {
     id: 'rule_sts_transfer',
     name: 'Ship-to-Ship Transfer',
-    description: 'Vessel detected in close proximity (<300m) to another vessel in open sea — potential STS transfer.',
+    description: 'Vessel detected in close proximity to another vessel in open sea — potential STS transfer.',
     category: 'operational',
     weight: 70,
     enabled: true,
@@ -36,6 +43,10 @@ export const initialAnomalyRules: AnomalyRule[] = [
     lastTriggered: null,
     totalTriggers: 3,
     thresholds: { proximityMeters: 300 },
+    parameters: [
+      { key: 'proximityMeters', label: 'Detection Radius', value: 300, unit: 'm', min: 50, max: 1000, step: 50 },
+      { key: 'minMinutes', label: 'Minimum Contact Duration', value: 15, unit: 'min', min: 5, max: 60, step: 5 },
+    ],
   },
   {
     id: 'rule_course_deviation',
@@ -48,6 +59,10 @@ export const initialAnomalyRules: AnomalyRule[] = [
     lastTriggered: null,
     totalTriggers: 5,
     thresholds: { deviationNm: 30 },
+    parameters: [
+      { key: 'deviationNm', label: 'Route Deviation Threshold', value: 30, unit: 'nm', min: 5, max: 100, step: 5 },
+      { key: 'minSpeedKnots', label: 'Min Speed to Evaluate', value: 5, unit: 'knots', min: 2, max: 15, step: 1 },
+    ],
   },
   {
     id: 'rule_speed_anomaly',
@@ -59,6 +74,11 @@ export const initialAnomalyRules: AnomalyRule[] = [
     triggeredVessels: [],
     lastTriggered: null,
     totalTriggers: 7,
+    parameters: [
+      { key: 'overSpeedPct', label: 'Over-Speed Threshold vs Type Norm', value: 40, unit: '%', min: 10, max: 100, step: 10 },
+      { key: 'underSpeedPct', label: 'Under-Speed Threshold vs Type Norm', value: 50, unit: '%', min: 10, max: 80, step: 10 },
+      { key: 'minDurationHours', label: 'Sustained Anomaly Period', value: 1, unit: 'hours', min: 0.5, max: 6, step: 0.5 },
+    ],
   },
   {
     id: 'rule_flag_change',
@@ -70,6 +90,10 @@ export const initialAnomalyRules: AnomalyRule[] = [
     triggeredVessels: ['v002', 'v007'],
     lastTriggered: new Date(Date.now() - 1000 * 60 * 60 * 6).toISOString(),
     totalTriggers: 6,
+    parameters: [
+      { key: 'lookbackMonths', label: 'Lookback Period', value: 12, unit: 'months', min: 3, max: 48, step: 3 },
+      { key: 'maxChanges', label: 'Max Allowed Identity Changes', value: 1, unit: '', min: 1, max: 5, step: 1 },
+    ],
   },
   {
     id: 'rule_ais_spoofing',
@@ -81,6 +105,10 @@ export const initialAnomalyRules: AnomalyRule[] = [
     triggeredVessels: ['v004'],
     lastTriggered: new Date(Date.now() - 1000 * 60 * 14).toISOString(),
     totalTriggers: 4,
+    parameters: [
+      { key: 'positionJumpNm', label: 'Position Jump Threshold', value: 5, unit: 'nm', min: 1, max: 30, step: 1 },
+      { key: 'discrepancyMinutes', label: 'Source Sync Window', value: 10, unit: 'min', min: 2, max: 30, step: 2 },
+    ],
   },
   {
     id: 'rule_sanctioned_entity',
@@ -92,6 +120,10 @@ export const initialAnomalyRules: AnomalyRule[] = [
     triggeredVessels: ['v002', 'v004'],
     lastTriggered: new Date(Date.now() - 1000 * 60 * 60).toISOString(),
     totalTriggers: 9,
+    parameters: [
+      { key: 'ownershipDepth', label: 'Ownership Chain Depth', value: 3, unit: 'levels', min: 1, max: 5, step: 1 },
+      { key: 'sanctionListCount', label: 'Sanction Lists Cross-Checked', value: 3, unit: 'lists', min: 1, max: 5, step: 1 },
+    ],
   },
   {
     id: 'rule_high_risk_area',
@@ -103,6 +135,10 @@ export const initialAnomalyRules: AnomalyRule[] = [
     triggeredVessels: ['v002', 'v004', 'v005', 'v007'],
     lastTriggered: new Date(Date.now() - 1000 * 60 * 5).toISOString(),
     totalTriggers: 22,
+    parameters: [
+      { key: 'minDwellHours', label: 'Minimum Dwell Time', value: 2, unit: 'hours', min: 0.5, max: 12, step: 0.5 },
+      { key: 'zoneBufferNm', label: 'Zone Buffer Radius', value: 5, unit: 'nm', min: 1, max: 20, step: 1 },
+    ],
   },
   {
     id: 'rule_port_avoidance',
@@ -115,6 +151,9 @@ export const initialAnomalyRules: AnomalyRule[] = [
     lastTriggered: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(),
     totalTriggers: 4,
     thresholds: { minDays: 30 },
+    parameters: [
+      { key: 'minDays', label: 'Max Days Without Port Call', value: 30, unit: 'days', min: 7, max: 90, step: 7 },
+    ],
   },
   {
     id: 'rule_cargo_mismatch',
@@ -126,6 +165,9 @@ export const initialAnomalyRules: AnomalyRule[] = [
     triggeredVessels: [],
     lastTriggered: null,
     totalTriggers: 3,
+    parameters: [
+      { key: 'draughtDeltaPct', label: 'Max Draught Discrepancy', value: 15, unit: '%', min: 5, max: 40, step: 5 },
+    ],
   },
   {
     id: 'rule_crew_anomaly',
@@ -137,6 +179,10 @@ export const initialAnomalyRules: AnomalyRule[] = [
     triggeredVessels: ['v005'],
     lastTriggered: new Date(Date.now() - 1000 * 60 * 40).toISOString(),
     totalTriggers: 5,
+    parameters: [
+      { key: 'restrictedNationalityPct', label: 'Restricted Nationality Ratio', value: 30, unit: '%', min: 10, max: 100, step: 10 },
+      { key: 'crewSizeDeltaPct', label: 'Crew Size Deviation Threshold', value: 25, unit: '%', min: 10, max: 50, step: 5 },
+    ],
   },
   {
     id: 'rule_night_ops',
@@ -148,6 +194,11 @@ export const initialAnomalyRules: AnomalyRule[] = [
     triggeredVessels: ['v005'],
     lastTriggered: new Date(Date.now() - 1000 * 60 * 45).toISOString(),
     totalTriggers: 6,
+    parameters: [
+      { key: 'windowStartHour', label: 'Night Window Start (24h)', value: 22, unit: 'h', min: 18, max: 23, step: 1 },
+      { key: 'windowEndHour', label: 'Night Window End (24h)', value: 5, unit: 'h', min: 1, max: 8, step: 1 },
+      { key: 'minEventCount', label: 'Min Events to Trigger', value: 2, unit: '', min: 1, max: 5, step: 1 },
+    ],
   },
   {
     id: 'rule_known_associate',
@@ -159,6 +210,10 @@ export const initialAnomalyRules: AnomalyRule[] = [
     triggeredVessels: ['v004'],
     lastTriggered: new Date(Date.now() - 1000 * 60 * 60 * 4).toISOString(),
     totalTriggers: 3,
+    parameters: [
+      { key: 'proximityNm', label: 'Contact Proximity Radius', value: 2, unit: 'nm', min: 0.5, max: 10, step: 0.5 },
+      { key: 'lookbackDays', label: 'Lookback Period', value: 90, unit: 'days', min: 30, max: 365, step: 30 },
+    ],
   },
   {
     id: 'rule_draft_inconsistency',
@@ -170,11 +225,15 @@ export const initialAnomalyRules: AnomalyRule[] = [
     triggeredVessels: [],
     lastTriggered: null,
     totalTriggers: 2,
+    parameters: [
+      { key: 'draughtDeltaPct', label: 'Draught Delta Threshold', value: 20, unit: '%', min: 5, max: 50, step: 5 },
+      { key: 'minDiscrepancyTons', label: 'Min Weight Discrepancy', value: 500, unit: 't', min: 100, max: 2000, step: 100 },
+    ],
   },
   {
     id: 'rule_cable_proximity',
     name: 'Submarine Cable Corridor Proximity',
-    description: 'Vessel loitering at <2 knots within 1.5nm of a mapped submarine cable route for >2 hours without a filed NOTAM. Weight elevated +50% if simultaneous AIS anomaly detected.',
+    description: 'Vessel loitering at low speed within proximity of a mapped submarine cable route without a filed NOTAM. Weight elevated +50% if simultaneous AIS anomaly detected.',
     category: 'infrastructure',
     weight: 82,
     enabled: true,
@@ -182,6 +241,11 @@ export const initialAnomalyRules: AnomalyRule[] = [
     lastTriggered: new Date(Date.now() - 1000 * 60 * 20).toISOString(),
     totalTriggers: 2,
     thresholds: { maxSpeedKnots: 2.0, proximityNm: 1.5, minHours: 2 },
+    parameters: [
+      { key: 'proximityNm', label: 'Cable Proximity Radius', value: 1.5, unit: 'nm', min: 0.5, max: 5.0, step: 0.5 },
+      { key: 'maxSpeedKnots', label: 'Speed Threshold', value: 2.0, unit: 'knots', min: 0.5, max: 5.0, step: 0.5 },
+      { key: 'minHours', label: 'Minimum Dwell Duration', value: 2, unit: 'hours', min: 1, max: 8, step: 1 },
+    ],
     isNew: true,
     recommendedBy: 'c3',
   },
@@ -195,6 +259,10 @@ export const initialAnomalyRules: AnomalyRule[] = [
     triggeredVessels: ['v002'],
     lastTriggered: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(),
     totalTriggers: 4,
+    parameters: [
+      { key: 'lookbackDays', label: 'Port Call Lookback Period', value: 60, unit: 'days', min: 14, max: 180, step: 14 },
+      { key: 'sanctionTierThreshold', label: 'Min Sanction Risk Tier', value: 2, unit: '', min: 1, max: 4, step: 1 },
+    ],
     isNew: true,
     recommendedBy: 'c3',
   },

@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react';
 import { AppBar, Toolbar, Typography, IconButton, Box, Chip, Switch, Tooltip } from '@mui/material';
 import DarkModeIcon from '@mui/icons-material/DarkMode';
 import LightModeIcon from '@mui/icons-material/LightMode';
@@ -9,9 +10,31 @@ import { demoTimeline } from '../../data/demoTimeline';
 
 export default function TopBar() {
   const { state, dispatch, startDemo, stopDemo } = useApp();
-  const unacknowledged = state.anomalyEvents.filter(e => !e.acknowledged).length
-    + state.incidentEvents.filter(e => !e.acknowledged).length;
-  const pendingC3 = state.c3Messages.filter(m => m.role === 'assistant' && m.recommendation?.status === 'pending').length;
+
+  // Live UTC clock — ticks every second
+  const [now, setNow] = useState(new Date());
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  const unacknowledged =
+    state.anomalyEvents.filter(e => !e.acknowledged).length +
+    state.incidentEvents.filter(e => !e.acknowledged).length;
+
+  const criticalCount = state.vessels.filter(v => v.threatLevel === 'critical').length;
+  const highCount     = state.vessels.filter(v => v.threatLevel === 'high').length;
+
+  // Format UTC time / date
+  const utcTime = now.toLocaleTimeString('en-GB', { timeZone: 'UTC', hour12: false });
+  const utcDate = now.toLocaleDateString('en-GB', {
+    timeZone: 'UTC', weekday: 'short', day: '2-digit', month: 'short',
+  }).toUpperCase(); // e.g. "SUN 26 APR"
+
+  // Derive worst active threat level for the indicator cell
+  const threatValue = criticalCount > 0 ? criticalCount : highCount > 0 ? highCount : 0;
+  const threatLabel = criticalCount > 0 ? 'CRITICAL' : highCount > 0 ? 'HIGH' : 'NOMINAL';
+  const threatColor = criticalCount > 0 ? '#EF5350' : highCount > 0 ? '#FFA726' : '#66BB6A';
 
   return (
     <AppBar
@@ -23,13 +46,13 @@ export default function TopBar() {
           theme.palette.mode === 'dark' ? 'rgba(10,10,10,0.97)' : 'rgba(13,71,161,0.98)',
         backdropFilter: 'blur(8px)',
         borderBottom: theme =>
-          theme.palette.mode === 'dark' ? '1px solid rgba(255,255,255,0.07)' : '1px solid rgba(255,255,255,0.12)',
+          theme.palette.mode === 'dark'
+            ? '1px solid rgba(255,255,255,0.07)'
+            : '1px solid rgba(255,255,255,0.12)',
       }}
     >
       <Toolbar variant="dense" sx={{ minHeight: 56, gap: 1.5 }}>
-        <Box sx={{ flex: 1 }} />
-
-        {/* Demo Mode */}
+        {/* ── Demo mode (left) ──────────────────────────────────────────── */}
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <Chip
             label="DEMO MODE"
@@ -61,27 +84,123 @@ export default function TopBar() {
           />
         )}
 
-        <Box sx={{ width: 1, height: 22, background: 'rgba(255,255,255,0.15)' }} />
+        {/* Centre spacer — pushes right-side controls to the right */}
+        <Box sx={{ flex: 1 }} />
 
-        {pendingC3 > 0 && (
-          <Tooltip title={`${pendingC3} pending C3 recommendation${pendingC3 > 1 ? 's' : ''}`}>
-            <Chip
-              label={`C3: ${pendingC3} recommendation${pendingC3 > 1 ? 's' : ''}`}
-              size="small"
-              color="primary"
-              sx={{ fontSize: '0.68rem', fontWeight: 700, animation: 'pulse 2s infinite' }}
-            />
+        {/* ── Operational status block ───────────────────────────────────── */}
+        {/* Replaces the old grey divider + C3 chip */}
+        <Box sx={{
+          display: 'flex', alignItems: 'stretch',
+          height: 36,
+          border: '1px solid rgba(255,255,255,0.12)',
+          borderRadius: 1,
+          overflow: 'hidden',
+        }}>
+
+          {/* UTC clock */}
+          <Box sx={{
+            px: 1.5, display: 'flex', flexDirection: 'column',
+            justifyContent: 'center', alignItems: 'center', minWidth: 96,
+          }}>
+            <Typography sx={{
+              fontFamily: 'monospace', fontSize: '0.8rem', fontWeight: 700,
+              letterSpacing: 1.2, color: 'rgba(255,255,255,0.92)', lineHeight: 1.25,
+            }}>
+              {utcTime}
+            </Typography>
+            <Typography sx={{
+              fontSize: '0.56rem', color: 'rgba(255,255,255,0.42)',
+              letterSpacing: 0.6, lineHeight: 1.3,
+            }}>
+              {utcDate} · UTC
+            </Typography>
+          </Box>
+
+          <Box sx={{ width: '1px', background: 'rgba(255,255,255,0.1)', alignSelf: 'stretch' }} />
+
+          {/* Vessels tracked */}
+          <Tooltip title="Vessels of interest currently tracked">
+            <Box sx={{
+              px: 1.5, display: 'flex', flexDirection: 'column',
+              justifyContent: 'center', alignItems: 'center', minWidth: 52, cursor: 'default',
+            }}>
+              <Typography sx={{ fontSize: '0.82rem', fontWeight: 700, color: '#29B6F6', lineHeight: 1.25 }}>
+                {state.vessels.length}
+              </Typography>
+              <Typography sx={{
+                fontSize: '0.55rem', color: 'rgba(255,255,255,0.4)',
+                letterSpacing: 0.8, lineHeight: 1.3,
+              }}>
+                TRACKED
+              </Typography>
+            </Box>
           </Tooltip>
-        )}
 
-        <Tooltip title={`${unacknowledged} unacknowledged alerts`}>
+          <Box sx={{ width: '1px', background: 'rgba(255,255,255,0.1)', alignSelf: 'stretch' }} />
+
+          {/* Threat level indicator */}
+          <Tooltip title={
+            criticalCount > 0
+              ? `${criticalCount} vessel${criticalCount > 1 ? 's' : ''} at CRITICAL threat level`
+              : highCount > 0
+                ? `${highCount} vessel${highCount > 1 ? 's' : ''} at HIGH threat level`
+                : 'No critical or high threats detected'
+          }>
+            <Box sx={{
+              px: 1.5, display: 'flex', flexDirection: 'column',
+              justifyContent: 'center', alignItems: 'center', minWidth: 58,
+              cursor: 'default',
+              background: threatColor !== '#66BB6A' ? `${threatColor}0d` : 'transparent',
+            }}>
+              <Typography sx={{ fontSize: '0.82rem', fontWeight: 700, color: threatColor, lineHeight: 1.25 }}>
+                {threatValue > 0 ? threatValue : '—'}
+              </Typography>
+              <Typography sx={{
+                fontSize: '0.55rem', color: threatColor,
+                opacity: 0.75, letterSpacing: 0.8, lineHeight: 1.3, fontWeight: 600,
+              }}>
+                {threatLabel}
+              </Typography>
+            </Box>
+          </Tooltip>
+
+          <Box sx={{ width: '1px', background: 'rgba(255,255,255,0.1)', alignSelf: 'stretch' }} />
+
+          {/* Area of Responsibility */}
+          <Box sx={{
+            px: 1.5, display: 'flex', flexDirection: 'column',
+            justifyContent: 'center', alignItems: 'center',
+          }}>
+            <Typography sx={{
+              fontSize: '0.65rem', fontWeight: 700,
+              color: 'rgba(255,255,255,0.72)', letterSpacing: 0.4, lineHeight: 1.25,
+            }}>
+              SE ASIA
+            </Typography>
+            <Typography sx={{
+              fontSize: '0.55rem', color: 'rgba(255,255,255,0.38)',
+              letterSpacing: 0.8, lineHeight: 1.3,
+            }}>
+              AOR
+            </Typography>
+          </Box>
+
+        </Box>
+
+        {/* ── Alerts bell ───────────────────────────────────────────────── */}
+        <Tooltip title={
+          unacknowledged > 0
+            ? `${unacknowledged} unacknowledged alert${unacknowledged > 1 ? 's' : ''}`
+            : 'No unacknowledged alerts'
+        }>
           <IconButton size="small" sx={{ color: 'rgba(255,255,255,0.85)' }}>
-            <Badge badgeContent={unacknowledged} color="error">
+            <Badge badgeContent={unacknowledged || null} color="error">
               <NotificationsIcon fontSize="small" />
             </Badge>
           </IconButton>
         </Tooltip>
 
+        {/* ── Dark mode toggle ──────────────────────────────────────────── */}
         <Tooltip title={state.darkMode ? 'Switch to light mode' : 'Switch to dark mode'}>
           <IconButton
             size="small"
@@ -92,12 +211,15 @@ export default function TopBar() {
           </IconButton>
         </Tooltip>
 
+        {/* ── Live indicator ────────────────────────────────────────────── */}
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
           <Box sx={{
             width: 7, height: 7, borderRadius: '50%', background: '#66BB6A',
             boxShadow: '0 0 6px #66BB6A', animation: 'pulse 2s infinite',
           }} />
-          <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.68rem' }}>LIVE</Typography>
+          <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.68rem' }}>
+            LIVE
+          </Typography>
         </Box>
       </Toolbar>
 

@@ -112,14 +112,16 @@ function MiniMessage({ msg }: { msg: C3Message }) {
     <Box sx={{ display: 'flex', flexDirection: isAssistant ? 'row' : 'row-reverse', gap: 1, mb: 1.5 }}>
       <Avatar sx={{
         width: 26, height: 26, flexShrink: 0, mt: 0.25,
-        background: isAssistant ? 'linear-gradient(135deg, #1565C0, #0097A7)' : 'rgba(255,255,255,0.12)',
+        background: isAssistant
+          ? 'linear-gradient(135deg, #1565C0, #0097A7)'
+          : theme => theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.12)' : 'rgba(21,101,192,0.15)',
       }}>
         {isAssistant ? <AutoAwesomeIcon sx={{ fontSize: 13 }} /> : <PersonIcon sx={{ fontSize: 13 }} />}
       </Avatar>
       <Box sx={{ flex: 1, maxWidth: '88%' }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 0.35, flexDirection: isAssistant ? 'row' : 'row-reverse' }}>
           <Typography variant="caption" fontWeight={700} sx={{ color: isAssistant ? '#29B6F6' : 'text.secondary', fontSize: '0.68rem' }}>
-            {isAssistant ? 'C3' : 'You'}
+            {isAssistant ? 'C3 Assistant' : 'You'}
           </Typography>
           <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.62rem' }}>
             {format(new Date(msg.timestamp), 'HH:mm')}
@@ -127,8 +129,12 @@ function MiniMessage({ msg }: { msg: C3Message }) {
         </Box>
         <Paper sx={{
           p: 1,
-          background: isAssistant ? 'rgba(13,43,69,0.85)' : 'rgba(21,101,192,0.2)',
-          border: isAssistant ? '1px solid rgba(41,182,246,0.18)' : '1px solid rgba(21,101,192,0.3)',
+          background: isAssistant
+            ? theme => theme.palette.mode === 'dark' ? 'rgba(13,43,69,0.85)' : 'rgba(41,182,246,0.07)'
+            : theme => theme.palette.mode === 'dark' ? 'rgba(21,101,192,0.2)' : 'rgba(21,101,192,0.12)',
+          border: isAssistant
+            ? theme => theme.palette.mode === 'dark' ? '1px solid rgba(41,182,246,0.18)' : '1px solid rgba(41,182,246,0.25)'
+            : theme => theme.palette.mode === 'dark' ? '1px solid rgba(21,101,192,0.3)' : '1px solid rgba(21,101,192,0.25)',
           borderRadius: isAssistant ? '3px 8px 8px 8px' : '8px 3px 8px 8px',
         }}>
           <Typography variant="caption" sx={{ lineHeight: 1.6, fontSize: '0.78rem', whiteSpace: 'pre-wrap' }}>
@@ -206,7 +212,7 @@ export default function C3FloatingChat() {
             height: dim.height,
             display: 'flex',
             flexDirection: 'column',
-            background: '#0E0E0E',
+            background: theme => theme.palette.mode === 'dark' ? '#0E0E0E' : '#F5F9FE',
             border: '1px solid rgba(41,182,246,0.25)',
             borderRadius: 2,
             overflow: 'hidden',
@@ -216,8 +222,10 @@ export default function C3FloatingChat() {
           {/* Header */}
           <Box sx={{
             display: 'flex', alignItems: 'center', gap: 1, px: 1.5, py: 1,
-            background: 'linear-gradient(90deg, #0D2235 0%, #071829 100%)',
-            borderBottom: '1px solid rgba(41,182,246,0.2)',
+            background: theme => theme.palette.mode === 'dark'
+              ? 'linear-gradient(90deg, #0D2235 0%, #071829 100%)'
+              : 'linear-gradient(90deg, rgba(13,71,161,0.08) 0%, rgba(0,119,131,0.06) 100%)',
+            borderBottom: theme => `1px solid ${theme.palette.mode === 'dark' ? 'rgba(41,182,246,0.2)' : 'rgba(41,182,246,0.18)'}`,
             flexShrink: 0,
           }}>
             <Avatar sx={{ width: 28, height: 28, background: 'linear-gradient(135deg, #1565C0, #0097A7)' }}>
@@ -227,7 +235,7 @@ export default function C3FloatingChat() {
               <Typography variant="caption" fontWeight={700} sx={{ color: '#29B6F6', display: 'block', lineHeight: 1.2 }}>
                 C3 Assistant
               </Typography>
-              <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.45)', fontSize: '0.62rem' }}>
+              <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.62rem' }}>
                 {state.c3Messages.length} messages
                 {state.c3Messages.filter(m => m.role === 'assistant' && m.recommendation?.status === 'pending').length > 0 &&
                   ` · ${state.c3Messages.filter(m => m.role === 'assistant' && m.recommendation?.status === 'pending').length} pending`}
@@ -236,7 +244,8 @@ export default function C3FloatingChat() {
 
             {/* Expand / collapse size toggle */}
             <Tooltip title={expanded ? 'Compact view' : 'Expand'}>
-              <IconButton size="small" sx={{ color: 'rgba(255,255,255,0.6)' }}
+              <IconButton size="small"
+                sx={{ color: theme => theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.6)' : 'rgba(0,0,0,0.45)' }}
                 onClick={() => setExpanded(e => !e)}>
                 {expanded
                   ? <CloseFullscreenIcon sx={{ fontSize: 16 }} />
@@ -245,7 +254,9 @@ export default function C3FloatingChat() {
             </Tooltip>
 
             {/* Close */}
-            <IconButton size="small" sx={{ color: 'rgba(255,255,255,0.6)' }} onClick={() => setOpen(false)}>
+            <IconButton size="small"
+              sx={{ color: theme => theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.6)' : 'rgba(0,0,0,0.45)' }}
+              onClick={() => setOpen(false)}>
               <CloseIcon sx={{ fontSize: 16 }} />
             </IconButton>
           </Box>
@@ -307,7 +318,7 @@ export default function C3FloatingChat() {
             height: 52,
             borderRadius: '50%',
             background: open
-              ? 'rgba(10,10,10,0.9)'
+              ? theme => theme.palette.mode === 'dark' ? 'rgba(10,10,10,0.9)' : 'rgba(230,240,255,0.95)'
               : 'linear-gradient(135deg, #1565C0, #0097A7)',
             border: open ? '2px solid rgba(41,182,246,0.4)' : '2px solid rgba(41,182,246,0.2)',
             display: 'flex',
