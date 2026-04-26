@@ -521,41 +521,112 @@ export default function InformationGap() {
 
   return (
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-      {/* Page header */}
+      {/* Page header — merged with C3 Assistant agent status */}
       <Box sx={{
-        px: 3, py: 2,
+        px: 3, pt: 2, pb: 0,
         borderBottom: '1px solid rgba(255,255,255,0.07)',
-        display: 'flex', alignItems: 'center', gap: 1.5, flexShrink: 0,
+        flexShrink: 0,
       }}>
-        <Box sx={{
-          width: 34, height: 34, borderRadius: '9px', flexShrink: 0,
-          background: 'linear-gradient(135deg, rgba(206,147,216,0.25), rgba(41,182,246,0.2))',
-          border: '1px solid rgba(206,147,216,0.3)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-        }}>
-          <AutoAwesomeIcon sx={{ fontSize: 17, color: '#CE93D8' }} />
+        {/* Title + status row */}
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, pb: 1.5 }}>
+          <Box sx={{
+            width: 34, height: 34, borderRadius: '9px', flexShrink: 0,
+            background: 'linear-gradient(135deg, rgba(41,182,246,0.25), rgba(0,151,167,0.25))',
+            border: '1px solid rgba(41,182,246,0.35)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+          }}>
+            <AutoAwesomeIcon sx={{ fontSize: 17, color: '#29B6F6' }} />
+          </Box>
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              <Typography variant="h6" sx={{ fontWeight: 700, fontSize: '1rem', lineHeight: 1.2 }}>
+                Information Gap Analysis
+              </Typography>
+              {scanning ? (
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                  <Box sx={{
+                    width: 6, height: 6, borderRadius: '50%', background: '#FFA726',
+                    animation: 'gap-pulse 1s ease-in-out infinite',
+                    '@keyframes gap-pulse': {
+                      '0%,100%': { opacity: 1, transform: 'scale(1)' },
+                      '50%': { opacity: 0.4, transform: 'scale(0.7)' },
+                    },
+                  }} />
+                  <Typography sx={{ fontSize: 9, color: '#FFA726', fontWeight: 600, letterSpacing: '0.08em' }}>
+                    SCANNING
+                  </Typography>
+                </Box>
+              ) : (
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                  <Box sx={{ width: 6, height: 6, borderRadius: '50%', background: '#66BB6A' }} />
+                  <Typography sx={{ fontSize: 9, color: '#66BB6A', fontWeight: 600, letterSpacing: '0.08em' }}>
+                    ACTIVE
+                  </Typography>
+                </Box>
+              )}
+            </Box>
+            <Typography sx={{ fontSize: 10, color: 'rgba(255,255,255,0.38)', mt: '1px' }}>
+              {scanning
+                ? 'Analysing intelligence corpus…'
+                : lastScan
+                  ? `Last scan ${formatDistanceToNow(lastScan, { addSuffix: true })} · ${gaps.length} gaps identified`
+                  : `${gaps.length} gaps identified`}
+            </Typography>
+          </Box>
+          <Tooltip title="Re-scan now">
+            <span>
+              <IconButton
+                size="small"
+                onClick={handleRescan}
+                disabled={scanning}
+                sx={{ color: 'rgba(255,255,255,0.4)', '&:hover': { color: '#29B6F6' } }}
+              >
+                <RefreshIcon sx={{ fontSize: 16,
+                  animation: scanning ? 'gap-spin 1s linear infinite' : 'none',
+                  '@keyframes gap-spin': { from: { transform: 'rotate(0deg)' }, to: { transform: 'rotate(360deg)' } },
+                }} />
+              </IconButton>
+            </span>
+          </Tooltip>
         </Box>
-        <Box>
-          <Typography variant="h6" sx={{ fontWeight: 700, fontSize: '1rem', lineHeight: 1.2 }}>
-            Information Gap Analysis
-          </Typography>
-          <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.4)', fontSize: '0.7rem' }}>
-            C3 Assistant · continuous intelligence corpus monitoring
-          </Typography>
-        </Box>
-      </Box>
 
-      {/* Scan header */}
-      <ScanHeader
-        scanning={scanning}
-        lastScan={lastScan}
-        totalGaps={gaps.length}
-        criticalCount={criticalCount}
-        highCount={highCount}
-        mediumCount={mediumCount}
-        lowCount={lowCount}
-        onRescan={handleRescan}
-      />
+        {/* Scan progress bar */}
+        {scanning && (
+          <LinearProgress
+            variant="indeterminate"
+            sx={{
+              height: 2, mx: -3,
+              background: 'rgba(41,182,246,0.1)',
+              '& .MuiLinearProgress-bar': { background: 'linear-gradient(90deg,#29B6F6,#CE93D8)' },
+            }}
+          />
+        )}
+
+        {/* Priority stats strip */}
+        {!scanning && (
+          <Box sx={{ display: 'flex', pb: 1.5, pt: 0.5 }}>
+            {[
+              { label: 'CRITICAL', count: criticalCount, color: '#EF5350' },
+              { label: 'HIGH',     count: highCount,     color: '#FF8F00' },
+              { label: 'MEDIUM',   count: mediumCount,   color: '#FFA726' },
+              { label: 'LOW',      count: lowCount,      color: '#78909C' },
+            ].map(({ label, count, color }) => (
+              <Box key={label} sx={{ display: 'flex', alignItems: 'center', gap: '5px', mr: 2 }}>
+                <Box sx={{
+                  width: 16, height: 16, borderRadius: '4px',
+                  background: `${color}22`, border: `1px solid ${color}55`,
+                  display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+                }}>
+                  <Typography sx={{ fontSize: 9, fontWeight: 800, color, lineHeight: 1 }}>{count}</Typography>
+                </Box>
+                <Typography sx={{ fontSize: 9, color: 'rgba(255,255,255,0.4)', letterSpacing: '0.05em' }}>
+                  {label}
+                </Typography>
+              </Box>
+            ))}
+          </Box>
+        )}
+      </Box>
 
       {/* Main split layout */}
       <Box sx={{ flex: 1, display: 'flex', overflow: 'hidden', minHeight: 0 }}>

@@ -470,7 +470,7 @@ function NewsTab({ vessel }: { vessel: Vessel }) {
 function EmptyState() {
   return (
     <Box sx={{
-      height: '100%', display: 'flex', flexDirection: 'column',
+      minHeight: 400, display: 'flex', flexDirection: 'column',
       alignItems: 'center', justifyContent: 'center', gap: 2,
       color: 'rgba(255,255,255,0.2)',
     }}>
@@ -512,7 +512,7 @@ export default function VesselList() {
     : 0;
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', height: 'calc(100vh - 88px)', gap: 0 }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', height: 'calc(100vh - 96px)', overflow: 'hidden', gap: 0 }}>
       {/* ── Page header ── */}
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2, flexShrink: 0 }}>
         <Box>
@@ -566,17 +566,18 @@ export default function VesselList() {
         </Box>
 
         {/* ── Right: detail panel ── */}
+        {/* Scroll container: plain block with overflowY — no flex so scroll engages correctly */}
         <Box sx={{
           flex: 1, minWidth: 0,
-          display: 'flex', flexDirection: 'column', gap: 1.5,
           overflowY: 'auto',
           '&::-webkit-scrollbar': { width: 4 },
           '&::-webkit-scrollbar-thumb': { background: 'rgba(255,255,255,0.1)', borderRadius: 2 },
         }}>
           {vessel ? (
-            <>
+            /* Inner layout box — flex column sizes to content; outer box scrolls the overflow */
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
               {/* Vessel name header */}
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexShrink: 0 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                 <Avatar sx={{
                   width: 40, height: 40,
                   background: `${THREAT_COLOR[vessel.threatLevel]}22`,
@@ -654,7 +655,7 @@ export default function VesselList() {
                   {tab === 2 && <NewsTab vessel={vessel} />}
                 </Box>
               </Paper>
-            </>
+            </Box>
           ) : (
             <EmptyState />
           )}

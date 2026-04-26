@@ -12,10 +12,10 @@ export interface BgVessel {
 
 // ── Name / flag / company pools ───────────────────────────────────────────────
 const CONTAINER_NAMES = ['MSC ANNA','MSC GAIA','MSC PETRA','EVER GIVEN','EVER ACE','EVER GLORY','CMA CGM MARCO POLO','CMA CGM TITAN','COSCO SHIPPING UNIVERSE','OOCL HONG KONG','OOCL BERLIN','MAERSK ALTAIR','MAERSK ELBA','APL MERLION','HMM ALGECIRAS','YANG MING WITNESS','ONE CONTINUITY','ONE STORK','PIL BHUTAN','PIL OMAN','MSC EMMA','MSC OSCAR','MSC DIANA','EVER LIVING','EVER LASTING','COSCO SHIPPING VIRGO','COSCO SHIPPING ARIES','MAERSK EDINBURGH','HMM COPENHAGEN','ONE APUS'];
-const TANKER_NAMES    = ['ARCTIC AURORA','BALTIC EAGLE','PACIFIC HERO','CAPE BOUNTY','GULF DAWN','ARABIAN STAR','OCEAN NAVIGATOR','SEA SENTINEL','IRON ORCHID','NORDIC ALPHA','ATLANTIC BANNER','VELA GRACE','SIRIUS VOYAGER','THETIS TIDE','MARATHON SPIRIT','AJAX PIONEER','DELOS FORTUNE','KRONOS WAVE','PANAMAX QUEEN','CASPIAN RANGER','NORDIC BREEZE','OLYMPIC HARMONY','TITAN GLORY','POSEIDON STAR','ANDES SPIRIT','CORAL MARINER','DELTA PIONEER','ELARA CHIEF','FALCON MARINER','GRACE OCEAN'];
+const TANKER_NAMES    = ['ARCTIC AURORA','BALTIC EAGLE','PACIFIC HERO','CAPE BOUNTY','GULF DAWN','ARABIAN STAR','OCEAN NAVIGATOR','SEA SENTINEL','NORDIC ALPHA','VELA GRACE','MARATHON SPIRIT','DELOS FORTUNE','KRONOS WAVE','PANAMAX QUEEN','TITAN GLORY','ANDES SPIRIT','CORAL MARINER','FALCON MARINER','GRACE OCEAN'];
 const BULK_NAMES      = ['FEDERAL ELBE','FEDERAL MIRAMICHI','PACIFIC BULK PIONEER','BRAVERY','COURAGE','DILIGENCE','ENDURANCE','FORTITUDE','GALLANTRY','HEROISM','IRON CONDOR','JADE BULKER','KEPLER SEAS','LUNA BULK','MINERVA BULKER','NEPTUNE CARRIER','ORION BULKER','POSEIDON BULK','QUANTUM BULK','RIMINI STAR','STELLAR OCEAN','TAURUS BULK','UNITY CARRIER','VEGA SEAS','WESTERN PRIDE','ZEPHYR BULK','ALBATROSS','AMAZON PRIDE','BERING PRIDE','CORAL SEA BULK'];
-const GENERAL_NAMES   = ['BOSPHORUS STAR','DOLORES','FORTUNE MERCHANT','GIRNE','HALCYON','ISTANBUL TRADER','JASON GLORY','KINGSWAY','LEVIATHAN TRADER','MARMARA SEA','NEPTUNE TRADER','OLYMPIC SPIRIT','PERLA','QUEST MARINER','ROVIGO','SAMOS TRADER','TARA SEA','URSA MINOR','VEGA TRADER','WESTERDAM','ADRIA STAR','BALTIC CHIEF','CORAL TRADER','DUBAI SPIRIT','ELBA TRADER','FLORA MERCHANT'];
-const FISHING_NAMES   = ['BLUE MARLIN 7','COBIA KING','DAWN FISHER','EASTERN STAR 3','FLYING FISH 2','GRAND BANKS','HERON ISLE','ISLAND BREEZE','JADE FISHER','KELP QUEEN','LUCKY STAR 8','MORNING STAR 4','NEPTUNE III','OCEAN RIDER 5','PACIFIC STAR 2','QUEEN FISHER','REEF DANCER','SEA HAWK 6','TUNA QUEST','WAHOO 3','ABALONE 2','BERING FISHER','CORAL QUEEN','DORSAL FIN','EMERALD FISHER','FATHOM 8'];
+const GENERAL_NAMES   = ['BOSPHORUS STAR','DOLORES','GIRNE','HALCYON','ISTANBUL TRADER','JASON GLORY','KINGSWAY','LEVIATHAN TRADER','MARMARA SEA','NEPTUNE TRADER','OLYMPIC SPIRIT','PERLA','QUEST MARINER','ROVIGO','SAMOS TRADER','TARA SEA','URSA MINOR','VEGA TRADER','WESTERDAM','ADRIA STAR','BALTIC CHIEF','CORAL TRADER','DUBAI SPIRIT','ELBA TRADER','FLORA MERCHANT'];
+const FISHING_NAMES   = ['BLUE MARLIN 7','DAWN FISHER','EASTERN STAR 3','FLYING FISH 2','ISLAND BREEZE','KELP QUEEN','MORNING STAR 4','NEPTUNE III','OCEAN RIDER 5','PACIFIC STAR 2','QUEEN FISHER','WAHOO 3','BERING FISHER','CORAL QUEEN','DORSAL FIN','FATHOM 8'];
 
 const TANKER_COMPANIES    = ['Nordic Tankers A/S','Euronav NV','Teekay Corp','DHT Holdings','Ardmore Shipping','Product Tankers Inc','Tsakos Energy','Scorpio Tankers','International Seaways','BW Group','Frontline Ltd','Hafnia Tankers','Gener8 Maritime','Capital Product Partners','Dynagas'];
 const CONTAINER_COS       = ['MSC Mediterranean','Maersk Line','CMA CGM','COSCO Shipping','Evergreen Marine','OOCL','Hapag-Lloyd','Yang Ming','ONE Alliance','PIL Singapore','Wan Hai Lines','SM Line','Sinotrans','X-Press Feeders','RCL'];
@@ -96,7 +96,7 @@ export const backgroundVessels: BgVessel[] = [
   ...gen(10,  [18.00, 22.00], [116.00, 122.00], 'bulk',      190,  382),
 
   // ── Luzon Strait / Philippine Sea ─────────────────────────────────────────
-  ...gen(12,  [19.50, 24.00], [121.50, 127.00], 'container',  50,  398),
+  ...gen(12,  [19.50, 24.00], [123.00, 127.50], 'container',  50,  398),
   ...gen( 8,  [12.00, 18.00], [124.00, 130.00], 'bulk',       30,  414),
   ...gen( 8,  [10.00, 15.00], [126.00, 132.00], 'tanker',     10,  426),
 
@@ -147,27 +147,27 @@ export const backgroundVessels: BgVessel[] = [
 
   // ── Red Sea — mid-channel (clear of both coastlines) ─────────────────────
   ...gen(15,  [14.00, 19.50], [ 40.00,  42.00], 'tanker',   340,  986),
-  ...gen(12,  [19.50, 25.50], [ 37.50,  39.50], 'container',340, 1006),
-  ...gen( 8,  [25.50, 28.50], [ 33.50,  35.50], 'bulk',     340, 1024),
+  ...gen(12,  [19.50, 23.00], [ 37.50,  39.00], 'container',340, 1006),
+  ...gen( 8,  [25.00, 26.50], [ 35.50,  37.50], 'bulk',     340, 1024),
 
   // ── Persian Gulf / Hormuz (Gulf center, clear of UAE/Iranian coasts) ───────
-  ...gen(15,  [25.00, 26.80], [ 56.00,  58.50], 'tanker',   120, 1036),
-  ...gen(12,  [26.00, 27.50], [ 54.50,  57.00], 'bulk',     290, 1060),
+  ...gen(15,  [25.00, 27.00], [ 51.00,  54.50], 'tanker',   120, 1036),
+  ...gen(12,  [26.50, 28.50], [ 49.50,  52.50], 'bulk',     290, 1060),
   ...gen(10,  [23.50, 26.00], [ 57.50,  61.00], 'tanker',   220, 1082),
   ...gen( 6,  [22.50, 24.50], [ 59.50,  63.50], 'general',  180, 1100),
 
   // ── Mediterranean — deep water (clear of coasts and major islands) ─────────
-  ...gen(20,  [33.00, 37.50], [ 10.50,  18.00], 'container', 90, 1110),
-  ...gen(15,  [34.00, 38.00], [ 18.00,  27.00], 'tanker',   270, 1142),
-  ...gen(12,  [33.00, 36.50], [ 25.00,  33.50], 'container',180, 1168),
-  ...gen(10,  [36.00, 39.50], [ -4.50,   3.00], 'bulk',      45, 1188),
-  ...gen( 8,  [37.50, 40.00], [  5.00,  10.50], 'general',  315, 1204),
-  ...gen(10,  [35.50, 38.50], [  1.00,   8.00], 'tanker',   270, 1218),
+  ...gen(20,  [33.00, 35.50], [ 11.00,  17.00], 'container', 90, 1110),
+  ...gen(15,  [34.00, 37.00], [ 18.50,  21.50], 'tanker',   270, 1142),
+  ...gen(12,  [33.00, 34.80], [ 27.00,  32.50], 'container',180, 1168),
+  ...gen(10,  [35.00, 36.50], [ -4.50,   1.50], 'bulk',      45, 1188),
+  ...gen( 8,  [37.50, 40.00], [  4.50,   7.50], 'general',  315, 1204),
+  ...gen(10,  [34.50, 36.50], [  1.50,   7.50], 'tanker',   270, 1218),
 
   // ── English Channel / Dover Strait ───────────────────────────────────────
-  ...gen(18,  [49.80, 51.50], [ -2.50,   3.50], 'container', 50, 1234),
-  ...gen(12,  [50.50, 52.50], [  0.50,   4.50], 'tanker',   350, 1262),
-  ...gen( 8,  [51.00, 52.80], [  3.00,   6.50], 'bulk',     280, 1282),
+  ...gen(18,  [50.00, 51.00], [ -2.00,   2.00], 'container', 50, 1234),
+  ...gen(12,  [51.50, 53.00], [  1.50,   4.00], 'tanker',   350, 1262),
+  ...gen( 8,  [52.00, 53.50], [  4.00,   7.00], 'bulk',     280, 1282),
 
   // ── North Sea ─────────────────────────────────────────────────────────────
   ...gen(15,  [52.00, 56.00], [  2.00,   6.50], 'tanker',   350, 1296),
@@ -175,9 +175,9 @@ export const backgroundVessels: BgVessel[] = [
   ...gen( 8,  [56.00, 60.00], [  2.00,   6.00], 'container', 10, 1345),
 
   // ── Baltic Sea (main channel) ─────────────────────────────────────────────
-  ...gen(10,  [55.50, 57.50], [ 15.00,  20.00], 'bulk',      90, 1358),
-  ...gen( 8,  [56.50, 59.00], [ 19.00,  24.00], 'tanker',   270, 1378),
-  ...gen( 6,  [57.00, 60.00], [ 21.00,  27.00], 'general',  180, 1396),
+  ...gen(10,  [54.80, 56.00], [ 14.50,  18.00], 'bulk',      90, 1358),
+  ...gen( 8,  [57.00, 58.50], [ 19.50,  21.50], 'tanker',   270, 1378),
+  ...gen( 6,  [57.00, 58.00], [ 23.00,  26.00], 'general',  180, 1396),
 
   // ── Norwegian Sea ─────────────────────────────────────────────────────────
   ...gen( 8,  [59.00, 65.00], [ -4.00,   5.00], 'tanker',    10, 1408),
@@ -241,21 +241,21 @@ export const backgroundVessels: BgVessel[] = [
   ...gen( 6,  [ -4.00,  2.00], [ 43.00,  50.00], 'general',   10, 2120),
 
   // ── Australia West coast ──────────────────────────────────────────────────
-  ...gen(10,  [-34.00,-28.00], [114.00, 116.80], 'bulk',      90, 2130),
-  ...gen( 8,  [-24.00,-18.00], [114.00, 119.00], 'tanker',   350, 2152),
+  ...gen(10,  [-34.00,-28.00], [107.00, 113.00], 'bulk',      90, 2130),
+  ...gen( 8,  [-24.00,-18.00], [106.00, 112.00], 'tanker',   350, 2152),
 
   // ── Australia East coast ──────────────────────────────────────────────────
   ...gen(10,  [-35.00,-29.00], [153.00, 157.00], 'container',180, 2168),
   ...gen( 8,  [-28.00,-22.00], [153.50, 158.00], 'bulk',     180, 2190),
 
   // ── Timor / Coral Sea ─────────────────────────────────────────────────────
-  ...gen( 8,  [-14.00, -8.00], [125.00, 132.00], 'tanker',    90, 2206),
+  ...gen( 8,  [-14.00,-10.50], [126.00, 133.00], 'tanker',    90, 2206),
   ...gen( 6,  [-20.00,-14.00], [125.00, 133.00], 'bulk',     270, 2220),
 
   // ── SE Asia straits (specific water corridors only) ───────────────────────
   // Java Sea (between Java's north coast and Borneo's south)
-  ...gen(14,  [ -6.50,  -3.00], [108.50, 116.00], 'general',  90, 2232),
-  ...gen(10,  [ -5.50,  -3.00], [108.50, 116.00], 'tanker',  270, 2254),
+  ...gen(14,  [ -5.50,  -3.00], [108.50, 116.00], 'general',  90, 2232),
+  ...gen(10,  [ -5.00,  -3.00], [108.50, 116.00], 'tanker',  270, 2254),
   // Celebes / Sulu Sea
   ...gen(12,  [  4.00,   8.00], [119.00, 124.00], 'bulk',    180, 2272),
   ...gen( 8,  [  1.50,   5.00], [118.50, 123.50], 'container', 90, 2292),
@@ -285,10 +285,10 @@ export const backgroundVessels: BgVessel[] = [
   ...gen( 8,  [15.00, 21.00], [-160.00,-152.00], 'bulk',     270, 2498),
 
   // ── Fishing grounds (all verified open ocean) ─────────────────────────────
-  ...gen(15,  [33.00, 40.00], [126.00, 134.00], 'fishing',  180, 2512),
+  ...gen(15,  [34.00, 40.00], [133.00, 138.00], 'fishing',  180, 2512),
   ...gen(12,  [10.00, 18.00], [ 57.00,  65.00], 'fishing',    0, 2540),
-  ...gen(10,  [-22.00,-12.00], [ 36.00,  44.00], 'fishing',  90, 2560),
-  ...gen( 8,  [55.00, 61.00], [  0.00,   8.00], 'fishing',  270, 2580),
+  ...gen(10,  [-20.00,-10.00], [ 41.00,  47.00], 'fishing',  90, 2560),
+  ...gen( 8,  [55.00, 61.00], [  1.00,   5.50], 'fishing',  270, 2580),
   ...gen(10,  [-48.00,-42.00], [-60.00, -50.00], 'fishing',  90, 2596), // Falklands
   ...gen(10,  [60.00, 66.00], [-35.00, -20.00], 'fishing',   90, 2616), // N Atlantic
   ...gen( 8,  [ 5.00, 12.00], [-22.00, -14.00], 'fishing',  270, 2636), // W Africa

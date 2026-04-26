@@ -174,57 +174,7 @@ export const cableRoutes: CableRoute[] = [
     ],
   },
 
-  // ── Trans-Pacific cables ────────────────────────────────────────────────────
-  {
-    id: 'cable_faster',
-    name: 'FASTER',
-    region: 'Trans-Pacific',
-    points: [
-      { lat: 35.68, lon: 139.69 }, // Tokyo
-      { lat: 33.58, lon: 130.40 }, // Fukuoka
-      { lat: 26.20, lon: 127.68 }, // Okinawa
-      { lat: 22.30, lon: 114.18 }, // Hong Kong
-      { lat: 25.00, lon: 155.00 }, // mid-Pacific waypoint
-      { lat: 38.00, lon: 175.00 }, // NZ approach lat
-      { lat: 37.77, lon:-122.42 }, // San Francisco
-      { lat: 45.52, lon:-122.68 }, // Portland
-    ],
-  },
-  {
-    id: 'cable_transpacific',
-    name: 'Pacific Light Cable Network (PLCN)',
-    region: 'Trans-Pacific',
-    points: [
-      { lat: 22.30, lon: 114.18 }, // Hong Kong
-      { lat: 21.31, lon:-157.86 }, // Hawaii
-      { lat: 37.77, lon:-122.42 }, // San Francisco
-    ],
-  },
-  {
-    id: 'cable_southern_cross',
-    name: 'Southern Cross Next',
-    region: 'Trans-Pacific South',
-    points: [
-      { lat:-33.86, lon: 151.21 }, // Sydney
-      { lat:-36.85, lon: 174.76 }, // Auckland
-      { lat:-20.00, lon:-175.00 }, // Central Pacific
-      { lat: 21.31, lon:-157.86 }, // Hawaii
-      { lat: 37.77, lon:-122.42 }, // San Francisco
-    ],
-  },
-  {
-    id: 'cable_eac_pacific',
-    name: 'EAC Pacific / Hawaiki',
-    region: 'Trans-Pacific',
-    points: [
-      { lat:-33.86, lon: 151.21 }, // Sydney
-      { lat:-27.47, lon: 153.02 }, // Brisbane
-      { lat:-17.73, lon: 168.32 }, // Vanuatu
-      { lat:-13.95, lon:-171.94 }, // Samoa
-      { lat: 21.31, lon:-157.86 }, // Hawaii
-      { lat: 45.52, lon:-122.68 }, // Portland
-    ],
-  },
+  // ── Asia Pacific ────────────────────────────────────────────────────────────
   {
     id: 'cable_apcn2',
     name: 'APCN-2 / APG',
@@ -278,39 +228,7 @@ export const cableRoutes: CableRoute[] = [
     ],
   },
 
-  // ── Trans-Atlantic cables ───────────────────────────────────────────────────
-  {
-    id: 'cable_marea',
-    name: 'MAREA (Microsoft/Facebook)',
-    region: 'Trans-Atlantic',
-    points: [
-      { lat: 38.71, lon:  -9.14 }, // Lisbon
-      { lat: 42.40, lon: -71.06 }, // Boston / Virginia Beach
-    ],
-  },
-  {
-    id: 'cable_tat14',
-    name: 'TAT-14 / AEConnect',
-    region: 'Trans-Atlantic',
-    points: [
-      { lat: 51.50, lon:  -0.12 }, // UK
-      { lat: 50.00, lon: -20.00 }, // mid-Atlantic waypoint
-      { lat: 43.65, lon: -39.00 }, // Azores latitude
-      { lat: 40.73, lon: -74.01 }, // New York
-    ],
-  },
-  {
-    id: 'cable_dunant',
-    name: 'Dunant (Google)',
-    region: 'Trans-Atlantic',
-    points: [
-      { lat: 43.30, lon:  5.37  }, // Marseille
-      { lat: 38.50, lon: -9.14  }, // Lisbon area
-      { lat: 37.00, lon: -25.50 }, // Azores
-      { lat: 37.00, lon: -40.00 }, // mid-Atlantic
-      { lat: 36.89, lon: -76.30 }, // Virginia Beach
-    ],
-  },
+  // ── West Africa / Atlantic coast ────────────────────────────────────────────
   {
     id: 'cable_ace',
     name: 'ACE (Africa Coast to Europe)',
@@ -446,21 +364,6 @@ export const shippingLanes: ShippingLane[] = [
     ],
   },
   {
-    id: 'lane_indian_ocean_cape',
-    name: 'Indian Ocean — Cape of Good Hope Route',
-    color: '#0097A7', dashed: true, region: 'Indian Ocean',
-    points: [
-      { lat:  1.28,  lon: 103.82 },
-      { lat: -5.00,  lon:  88.00 },
-      { lat:-15.00,  lon:  76.00 },
-      { lat:-30.00,  lon:  46.00 },
-      { lat:-38.00,  lon:  28.00 }, // Southern Ocean approach
-      { lat:-34.35,  lon:  18.48 }, // Cape Town
-      { lat:-35.00,  lon:  10.00 },
-      { lat:-33.00,  lon:  -6.00 }, // South Atlantic
-    ],
-  },
-  {
     id: 'lane_arabian_sea',
     name: 'Arabian Sea Route',
     color: '#4DD0E1', dashed: true, region: 'Indian Ocean',
@@ -572,65 +475,6 @@ export const shippingLanes: ShippingLane[] = [
     ],
   },
 
-  // ── North Atlantic ─────────────────────────────────────────────────────────
-  {
-    id: 'lane_north_atlantic_wb',
-    name: 'North Atlantic — Westbound',
-    color: '#26C6DA', dashed: true, region: 'Atlantic',
-    points: [
-      { lat: 50.00, lon:  -5.00 }, // SW England / Bristol Ch.
-      { lat: 50.00, lon: -15.00 },
-      { lat: 48.00, lon: -25.00 },
-      { lat: 46.00, lon: -40.00 },
-      { lat: 43.00, lon: -55.00 },
-      { lat: 40.00, lon: -68.00 },
-      { lat: 40.73, lon: -74.01 }, // New York
-    ],
-  },
-  {
-    id: 'lane_north_atlantic_eb',
-    name: 'North Atlantic — Eastbound',
-    color: '#00BCD4', dashed: true, region: 'Atlantic',
-    points: [
-      { lat: 40.73, lon: -74.01 }, // New York
-      { lat: 42.00, lon: -60.00 },
-      { lat: 45.00, lon: -45.00 },
-      { lat: 47.00, lon: -30.00 },
-      { lat: 49.00, lon: -16.00 },
-      { lat: 51.50, lon:  -5.00 }, // UK
-    ],
-  },
-
-  // ── Trans-Pacific ──────────────────────────────────────────────────────────
-  {
-    id: 'lane_trans_pacific_north',
-    name: 'Trans-Pacific North (Great Circle)',
-    color: '#26C6DA', dashed: true, region: 'Pacific',
-    points: [
-      { lat: 35.68, lon: 139.69 }, // Tokyo
-      { lat: 44.00, lon: 160.00 },
-      { lat: 52.00, lon: 175.00 }, // Aleutian latitude
-      { lat: 55.00, lon:-165.00 },
-      { lat: 49.00, lon:-130.00 },
-      { lat: 37.77, lon:-122.42 }, // San Francisco
-    ],
-  },
-  {
-    id: 'lane_trans_pacific_south',
-    name: 'Trans-Pacific South',
-    color: '#0097A7', dashed: true, region: 'Pacific',
-    points: [
-      { lat:  1.28, lon: 103.82 }, // Singapore
-      { lat:  5.00, lon: 120.00 }, // Philippines Sea
-      { lat: 10.00, lon: 140.00 },
-      { lat: 10.00, lon: 160.00 },
-      { lat:  8.00, lon:-172.00 },
-      { lat: 10.00, lon:-155.00 },
-      { lat: 21.31, lon:-157.86 }, // Hawaii
-      { lat: 32.72, lon:-117.17 }, // San Diego
-    ],
-  },
-
   // ── US Coasts / Americas ────────────────────────────────────────────────────
   {
     id: 'lane_us_east_coast',
@@ -683,21 +527,6 @@ export const shippingLanes: ShippingLane[] = [
     ],
   },
 
-  // ── South Atlantic ─────────────────────────────────────────────────────────
-  {
-    id: 'lane_south_atlantic',
-    name: 'South Atlantic Route',
-    color: '#00BCD4', dashed: true, region: 'Atlantic',
-    points: [
-      { lat: -33.00, lon:  -6.00 }, // Cape route Atlantic junction
-      { lat: -25.00, lon: -20.00 },
-      { lat: -15.00, lon: -35.00 },
-      { lat:  -5.00, lon: -35.00 }, // Natal, Brazil
-      { lat:  -8.08, lon: -34.87 }, // Recife
-      { lat: -22.90, lon: -43.18 }, // Rio de Janeiro
-      { lat: -34.61, lon: -58.38 }, // Buenos Aires
-    ],
-  },
 ];
 
 // ─────────────────────────────────────────────────────────────────────────────
