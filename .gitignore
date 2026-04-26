@@ -1,0 +1,20 @@
+# --- Security & Secrets (STRICTLY REQUIRED) ---
+.env
+.env.local
+*.env.*
+*.key
+*.pem
+secrets/
+
+# --- Claude Code Metadata ---
+.claude/
+# NOTE: Removed history.json from here so your progress syncs to the new machine.
+
+# --- Windows & System Noise ---
+Thumbs.db
+desktop.ini
+
+# --- Build & Dependencies ---
+node_modules/
+dist/
+build/
