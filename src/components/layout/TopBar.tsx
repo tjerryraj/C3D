@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
-import { AppBar, Toolbar, Typography, IconButton, Box, Chip, Switch, Tooltip } from '@mui/material';
+import { AppBar, Toolbar, Typography, IconButton, Box, Chip, Switch, Tooltip, Button } from '@mui/material';
 import DarkModeIcon from '@mui/icons-material/DarkMode';
 import LightModeIcon from '@mui/icons-material/LightMode';
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import PlayCircleIcon from '@mui/icons-material/PlayCircle';
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import { Badge } from '@mui/material';
 import { useApp } from '../../context/AppContext';
 import { demoTimeline } from '../../data/demoTimeline';
@@ -72,6 +73,39 @@ export default function TopBar() {
             color="warning"
           />
         </Box>
+
+        {/* ── Tour C3 Assistant button ───────────────────────────────────── */}
+        <Tooltip title="Take a guided tour of all C3 Assistant features">
+          <Button
+            size="small"
+            variant={state.tourActive ? 'contained' : 'outlined'}
+            startIcon={<AutoAwesomeIcon sx={{ fontSize: 14 }} />}
+            onClick={() => dispatch({ type: 'SET_TOUR_ACTIVE', payload: !state.tourActive })}
+            sx={{
+              fontSize: '0.65rem',
+              fontWeight: 700,
+              letterSpacing: '0.04em',
+              py: 0.5,
+              px: 1.25,
+              whiteSpace: 'nowrap',
+              borderColor: 'rgba(41,182,246,0.45)',
+              color: state.tourActive ? '#fff' : 'rgba(41,182,246,0.9)',
+              background: state.tourActive
+                ? 'linear-gradient(135deg,#1565C0,#0097A7)'
+                : 'rgba(41,182,246,0.08)',
+              '&:hover': {
+                borderColor: '#29B6F6',
+                background: state.tourActive
+                  ? 'linear-gradient(135deg,#1976D2,#00ACC1)'
+                  : 'rgba(41,182,246,0.15)',
+              },
+              boxShadow: state.tourActive ? '0 0 12px rgba(41,182,246,0.4)' : 'none',
+              transition: 'all 0.2s ease',
+            }}
+          >
+            {state.tourActive ? 'Stop Tour' : 'Tour C3 Assistant'}
+          </Button>
+        </Tooltip>
 
         {state.demoRunning && (
           <Chip

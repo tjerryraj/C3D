@@ -37,7 +37,9 @@ type Action =
   | { type: 'SET_SELECTED_BG_VESSEL'; payload: string | null }
   | { type: 'ADD_FLAG_FILTER'; payload: string }
   | { type: 'REMOVE_FLAG_FILTER'; payload: string }
-  | { type: 'CLEAR_VESSEL_FILTERS' };
+  | { type: 'CLEAR_VESSEL_FILTERS' }
+  | { type: 'SET_TOUR_ACTIVE'; payload: boolean }
+  | { type: 'SET_TOUR_STEP'; payload: number };
 
 const _now = Date.now();
 const initialC3Messages: C3Message[] = [
@@ -99,6 +101,8 @@ const initialState: AppState = {
   mapFlyTo: null,
   selectedBgVesselMmsi: null,
   vesselFilters: { flags: [] },
+  tourActive: false,
+  tourStep: 0,
 };
 
 function reducer(state: AppState, action: Action): AppState {
@@ -203,6 +207,12 @@ function reducer(state: AppState, action: Action): AppState {
 
     case 'CLEAR_VESSEL_FILTERS':
       return { ...state, vesselFilters: { flags: [] } };
+
+    case 'SET_TOUR_ACTIVE':
+      return { ...state, tourActive: action.payload, tourStep: action.payload ? 0 : state.tourStep };
+
+    case 'SET_TOUR_STEP':
+      return { ...state, tourStep: action.payload };
 
     default: return state;
   }

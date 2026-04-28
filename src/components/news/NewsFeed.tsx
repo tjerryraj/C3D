@@ -172,7 +172,7 @@ export default function NewsFeed() {
 
         <Grid item xs={12} lg={4}>
           <Box sx={{ position: 'sticky', top: 80 }}>
-            <Card sx={{ mb: 2 }}>
+            <Card sx={{ mb: 2 }} data-tour-id="news-c3-summary">
               <CardContent sx={{ p: 2 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
                   <AutoAwesomeIcon sx={{ color: '#29B6F6', fontSize: 18 }} />

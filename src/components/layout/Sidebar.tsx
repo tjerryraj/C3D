@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
   Drawer, List, ListItemButton, ListItemIcon, ListItemText,
-  Tooltip, Box, Typography, Divider, Badge,
+  Tooltip, Box, Typography, Divider, Badge, IconButton,
 } from '@mui/material';
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import DirectionsBoatIcon from '@mui/icons-material/DirectionsBoat';
@@ -11,6 +11,8 @@ import ShieldIcon from '@mui/icons-material/Shield';
 import ArticleIcon from '@mui/icons-material/Article';
 import AccountTreeIcon from '@mui/icons-material/AccountTree';
 import ManageSearchIcon from '@mui/icons-material/ManageSearch';
+import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { useApp } from '../../context/AppContext';
 import { getInitialGapBadgeCount } from '../../data/mockGaps';
 
@@ -53,13 +55,11 @@ export default function Sidebar() {
     >
       {/* Logo */}
       <Box
-        onClick={() => setCollapsed(c => !c)}
         sx={{
           p: 2,
           display: 'flex',
           alignItems: 'center',
           gap: 1.5,
-          cursor: 'pointer',
           borderBottom: '1px solid rgba(255,255,255,0.1)',
           minHeight: 64,
           background: 'rgba(0,0,0,0.2)',
@@ -134,12 +134,35 @@ export default function Sidebar() {
       </List>
 
       <Divider sx={{ borderColor: 'rgba(255,255,255,0.1)' }} />
-      <Box sx={{ p: 1.5, textAlign: 'center' }}>
+
+      {/* Collapse toggle */}
+      <Box sx={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: collapsed ? 'center' : 'space-between',
+        px: collapsed ? 0 : 1.5,
+        py: 0.75,
+        borderBottom: '1px solid rgba(255,255,255,0.1)',
+      }}>
         {!collapsed && (
-          <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.3)', fontSize: '0.6rem' }}>
-            C3 Maritime Intelligence v1.0
+          <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.3)', fontSize: '0.6rem', lineHeight: 1.6 }}>
+            Maritime Security C3 System
+            <br />
+            (High-Fidelity Prototype v1.0)
           </Typography>
         )}
+        <Tooltip title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} placement="right">
+          <IconButton
+            size="small"
+            onClick={() => setCollapsed(c => !c)}
+            sx={{
+              color: 'rgba(255,255,255,0.4)',
+              '&:hover': { color: '#fff', background: 'rgba(255,255,255,0.08)' },
+            }}
+          >
+            {collapsed ? <ChevronRightIcon fontSize="small" /> : <ChevronLeftIcon fontSize="small" />}
+          </IconButton>
+        </Tooltip>
       </Box>
     </Drawer>
   );

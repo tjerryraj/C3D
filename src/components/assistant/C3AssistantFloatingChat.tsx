@@ -417,6 +417,13 @@ export default function C3FloatingChat() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.focusC3MessageId]);
 
+  // Tour: auto-open the chat panel for steps that need it (2=chat panel, 3=messages, 4=input)
+  useEffect(() => {
+    if (state.tourActive && [2, 3, 4].includes(state.tourStep)) {
+      setOpen(true);
+    }
+  }, [state.tourActive, state.tourStep]);
+
   const executeFindVesselFlag = (s: FlagSuggestion) => {
     dispatch({ type: 'ADD_FLAG_FILTER', payload: s.country });
     setInput('');
@@ -474,7 +481,7 @@ export default function C3FloatingChat() {
   return (
     <>
       {/* Outer fixed wrapper — holds both the autocomplete dropdown and the chat panel */}
-      <Box sx={{ position: 'fixed', bottom: 80, right: 20, zIndex: 1400 }}>
+      <Box data-tour-id="c3-chat-outer" sx={{ position: 'fixed', bottom: 80, right: 20, zIndex: 1400 }}>
 
         {/* /findvesselflag autocomplete dropdown */}
         {open && flagSuggestions.length > 0 && (
@@ -672,6 +679,7 @@ export default function C3FloatingChat() {
           sx={{ transformOrigin: 'bottom right' }}
         >
         <Paper
+          data-tour-id="c3-chat-panel"
           elevation={12}
           sx={{
             width: dim.width,
@@ -728,7 +736,7 @@ export default function C3FloatingChat() {
           </Box>
 
           {/* Messages */}
-          <Box ref={messagesContainerRef} sx={{ flex: 1, overflow: 'auto', p: 1.5 }}>
+          <Box data-tour-id="c3-messages" ref={messagesContainerRef} sx={{ flex: 1, overflow: 'auto', p: 1.5 }}>
             {state.c3Messages.length === 0 ? (
               <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', gap: 1.5 }}>
                 <Avatar sx={{ width: 40, height: 40, background: 'linear-gradient(135deg, #1565C0, #0097A7)' }}>
@@ -747,7 +755,7 @@ export default function C3FloatingChat() {
           </Box>
 
           {/* Input */}
-          <Box sx={{ p: 1, borderTop: '1px solid', borderColor: 'divider', flexShrink: 0 }}>
+          <Box data-tour-id="c3-input" sx={{ p: 1, borderTop: '1px solid', borderColor: 'divider', flexShrink: 0 }}>
             <TextField
               fullWidth
               size="small"
@@ -804,6 +812,7 @@ export default function C3FloatingChat() {
       {/* FAB */}
       <Tooltip title={open ? 'Close C3 Assistant' : 'Open C3 Assistant'} placement="left">
         <Box
+          data-tour-id="c3-fab"
           onClick={() => setOpen(o => !o)}
           sx={{
             position: 'fixed',

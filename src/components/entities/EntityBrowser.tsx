@@ -94,7 +94,7 @@ function VoyageMiniMap({ originName, destName, waypoints }: {
 
   if (!originCoord || !destCoord || (originCoord[0] === 0 && originCoord[1] === 0)) {
     return (
-      <Box sx={{ height: 140, borderRadius: 1, background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <Box sx={{ height: 140, borderRadius: 1, bgcolor: 'action.hover', border: '1px solid', borderColor: 'divider', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <Typography variant="caption" color="text.disabled">Route coordinates unavailable</Typography>
       </Box>
     );
@@ -193,7 +193,7 @@ function VesselDetail({ vesselId, onNavigate }: { vesselId: string; onNavigate: 
       </Box>
 
       {/* Generate Boarding Report button */}
-      <Box sx={{ mb: 2, display: 'flex', justifyContent: 'flex-end' }}>
+      <Box sx={{ mb: 2, display: 'flex', justifyContent: 'flex-end' }} data-tour-id="boarding-report-btn">
         <Tooltip title="C3 Assistant will compile a full boarding operations report and post a download link in the chat">
           <span>
             <Button
@@ -231,7 +231,7 @@ function VesselDetail({ vesselId, onNavigate }: { vesselId: string; onNavigate: 
             {vessel.threatScore} / 200
           </Typography>
         </Box>
-        <Box sx={{ height: 6, borderRadius: 3, background: 'rgba(255,255,255,0.08)', overflow: 'hidden' }}>
+        <Box sx={{ height: 6, borderRadius: 3, bgcolor: 'action.selected', overflow: 'hidden' }}>
           <Box sx={{ height: '100%', width: `${Math.min(100, (vessel.threatScore / 200) * 100)}%`, background: tColor, borderRadius: 3, transition: 'width 0.4s ease' }} />
         </Box>
         {vessel.activeAnomalies.length > 0 && (
@@ -344,7 +344,7 @@ function CompanyDetail({ companyId, onNavigate }: { companyId: string; onNavigat
       <InfoRow label="Registration No." value={company.registrationNumber} />
       <InfoRow label="Established"       value={new Date(company.established).toLocaleDateString()} />
       <InfoRow label="Address"           value={company.address} />
-      <Box sx={{ mt: 1.5, p: 1.5, borderRadius: 1, background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)' }}>
+      <Box sx={{ mt: 1.5, p: 1.5, borderRadius: 1, bgcolor: 'action.hover', border: '1px solid', borderColor: 'divider' }}>
         <Typography variant="caption" sx={{ lineHeight: 1.6 }}>{company.description}</Typography>
       </Box>
       {company.sanctionDetails && (
@@ -616,8 +616,7 @@ function LinkedCard({
   return (
     <Paper onClick={onClick} variant="outlined" sx={{
       p: 1, display: 'flex', alignItems: 'center', gap: 1, cursor: 'pointer', transition: 'all 0.15s',
-      borderColor: 'rgba(255,255,255,0.08)',
-      '&:hover': { borderColor: color + '66', background: color + '0A', transform: 'translateX(2px)' },
+      '&:hover': { borderColor: color + '66', bgcolor: color + '0A', transform: 'translateX(2px)' },
     }}>
       <Box sx={{ color, flexShrink: 0 }}>{icon}</Box>
       <Box sx={{ flex: 1, minWidth: 0 }}>

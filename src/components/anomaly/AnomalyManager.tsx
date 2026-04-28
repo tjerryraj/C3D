@@ -183,7 +183,7 @@ function C3RecommendationPanel() {
   const handleReject = (msg: C3Message) => { rejectRecommendation(msg.id); act(msg.id); };
 
   return (
-    <Card sx={{ border: '1px solid rgba(41,182,246,0.18)' }}>
+    <Card sx={{ border: '1px solid rgba(41,182,246,0.18)' }} data-tour-id="anomaly-c3-recs">
       <CardContent sx={{ p: 2 }}>
 
         {/* Panel header */}

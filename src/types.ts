@@ -272,4 +272,7 @@ export interface AppState {
   selectedBgVesselMmsi: string | null;
   /** Active map-level vessel filters */
   vesselFilters: { flags: string[] };
+  /** Guided feature tour state */
+  tourActive: boolean;
+  tourStep: number;
 }

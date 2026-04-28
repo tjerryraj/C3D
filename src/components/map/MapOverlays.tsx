@@ -387,8 +387,13 @@ export function AlertFeedPanel() {
     dispatch({ type: 'CLEAR_ALL_ALERTS' });
   };
 
+  // Tour: auto-expand the alert feed when the tour reaches the alert step (step 5)
+  useEffect(() => {
+    if (state.tourActive && state.tourStep === 5) setExpanded(true);
+  }, [state.tourActive, state.tourStep]);
+
   return (
-    <Paper sx={{
+    <Paper data-tour-id="alert-feed" sx={{
       position: 'absolute', top: state.breakingNewsId ? 44 : 8, right: 8, zIndex: 1100,
       width: 300,
       background: theme => theme.palette.mode === 'dark' ? 'rgba(7,24,41,0.96)' : 'rgba(255,255,255,0.97)',
@@ -660,7 +665,7 @@ export function C3NotificationPanel() {
   const preview = latestC3.content.substring(0, 220);
 
   return (
-    <Paper sx={{
+    <Paper data-tour-id="c3-notification" sx={{
       position: 'absolute', bottom: 70, right: 8, zIndex: 1100,
       width: 340,
       background: theme => theme.palette.mode === 'dark' ? 'rgba(7,24,41,0.97)' : 'rgba(255,255,255,0.98)',

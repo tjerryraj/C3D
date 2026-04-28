@@ -106,18 +106,14 @@ function GapCard({ gap, selected, onSelect, onAcknowledge }: GapCardProps) {
         px: 1.5, py: 1.25,
         cursor: 'pointer',
         borderLeft: `3px solid ${selected ? PRIORITY_COLOR[gap.priority] : 'transparent'}`,
-        background: selected
-          ? alpha(PRIORITY_COLOR[gap.priority], 0.08)
-          : gap.acknowledged
-            ? 'transparent'
-            : 'transparent',
-        borderBottom: '1px solid rgba(255,255,255,0.05)',
-        opacity: gap.acknowledged ? 0.45 : 1,
+        bgcolor: selected ? alpha(PRIORITY_COLOR[gap.priority], 0.08) : 'transparent',
+        borderBottom: theme => `1px solid ${theme.palette.divider}`,
+        opacity: gap.acknowledged ? 0.55 : 1,
         transition: 'background 0.15s, border-color 0.15s',
         '&:hover': {
-          background: selected
-            ? alpha(PRIORITY_COLOR[gap.priority], 0.1)
-            : 'rgba(255,255,255,0.04)',
+          bgcolor: selected
+            ? alpha(PRIORITY_COLOR[gap.priority], 0.12)
+            : 'action.hover',
         },
       }}
     >
@@ -133,7 +129,8 @@ function GapCard({ gap, selected, onSelect, onAcknowledge }: GapCardProps) {
 
       {/* Title */}
       <Typography sx={{
-        fontSize: 12, fontWeight: 600, color: gap.acknowledged ? 'rgba(255,255,255,0.5)' : '#E8F4FD',
+        fontSize: 12, fontWeight: 600,
+        color: gap.acknowledged ? 'text.secondary' : 'text.primary',
         lineHeight: 1.35, mb: 0.5,
       }}>
         {gap.title}
@@ -141,7 +138,7 @@ function GapCard({ gap, selected, onSelect, onAcknowledge }: GapCardProps) {
 
       {/* Summary */}
       <Typography sx={{
-        fontSize: 10.5, color: 'rgba(255,255,255,0.45)', lineHeight: 1.4,
+        fontSize: 10.5, color: 'text.secondary', lineHeight: 1.4,
         display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden',
       }}>
         {gap.summary}
@@ -149,7 +146,7 @@ function GapCard({ gap, selected, onSelect, onAcknowledge }: GapCardProps) {
 
       {/* Bottom row: time + ack button */}
       <Box sx={{ display: 'flex', alignItems: 'center', mt: 0.75, gap: 0.5 }}>
-        <Typography sx={{ fontSize: 9.5, color: 'rgba(255,255,255,0.3)', flex: 1 }}>
+        <Typography sx={{ fontSize: 9.5, color: 'text.disabled', flex: 1 }}>
           Detected {formatDistanceToNow(gap.detectedAt, { addSuffix: true })}
         </Typography>
         <Tooltip title={gap.acknowledged ? 'Reopen gap' : 'Mark as collected'} placement="top">
@@ -158,7 +155,7 @@ function GapCard({ gap, selected, onSelect, onAcknowledge }: GapCardProps) {
             onClick={onAcknowledge}
             sx={{
               p: '2px',
-              color: gap.acknowledged ? '#66BB6A' : 'rgba(255,255,255,0.25)',
+              color: gap.acknowledged ? '#66BB6A' : 'text.disabled',
               '&:hover': { color: gap.acknowledged ? '#EF5350' : '#66BB6A' },
             }}
           >
@@ -190,9 +187,9 @@ function GapDetail({ gap, onAcknowledge, onNavigateVessel }: GapDetailProps) {
       {/* Detail header */}
       <Box sx={{
         px: 3, pt: 2.5, pb: 2,
-        borderBottom: '1px solid rgba(255,255,255,0.07)',
+        borderBottom: theme => `1px solid ${theme.palette.divider}`,
         flexShrink: 0,
-        background: alpha(PRIORITY_COLOR[gap.priority], 0.06),
+        bgcolor: alpha(PRIORITY_COLOR[gap.priority], 0.05),
       }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
           <PriorityBadge p={gap.priority} />
@@ -211,19 +208,20 @@ function GapDetail({ gap, onAcknowledge, onNavigateVessel }: GapDetailProps) {
             />
           )}
         </Box>
-        <Typography sx={{ fontSize: 14, fontWeight: 700, color: '#E8F4FD', lineHeight: 1.35, mb: 0.5 }}>
+        <Typography sx={{ fontSize: 14, fontWeight: 700, color: 'text.primary', lineHeight: 1.35, mb: 0.5 }}>
           {gap.title}
         </Typography>
-        <Typography sx={{ fontSize: 10, color: 'rgba(255,255,255,0.38)' }}>
+        <Typography sx={{ fontSize: 10, color: 'text.secondary' }}>
           Detected {format(gap.detectedAt, 'dd MMM yyyy HH:mm')} ·{' '}
           {formatDistanceToNow(gap.detectedAt, { addSuffix: true })}
         </Typography>
       </Box>
 
       {/* Scrollable body */}
-      <Box sx={{ flex: 1, overflow: 'auto', px: 3, py: 2.5,
+      <Box sx={{
+        flex: 1, overflow: 'auto', px: 3, py: 2.5,
         '&::-webkit-scrollbar': { width: 4 },
-        '&::-webkit-scrollbar-thumb': { background: 'rgba(255,255,255,0.1)', borderRadius: 2 },
+        '&::-webkit-scrollbar-thumb': { background: 'rgba(128,128,128,0.35)', borderRadius: 2 },
       }}>
 
         {/* C3 Assistant Analysis */}
@@ -242,9 +240,7 @@ function GapDetail({ gap, onAcknowledge, onNavigateVessel }: GapDetailProps) {
             display: 'flex', flexDirection: 'column', gap: 1.25,
           }}>
             {paragraphs.map((para, i) => (
-              <Typography key={i} sx={{
-                fontSize: 12, color: 'rgba(255,255,255,0.78)', lineHeight: 1.65,
-              }}>
+              <Typography key={i} sx={{ fontSize: 12, color: 'text.primary', lineHeight: 1.65 }}>
                 {para}
               </Typography>
             ))}
@@ -254,7 +250,7 @@ function GapDetail({ gap, onAcknowledge, onNavigateVessel }: GapDetailProps) {
         {/* Suggested actions */}
         <Box sx={{ mb: 3 }}>
           <Typography sx={{
-            fontSize: 10, fontWeight: 700, color: 'rgba(255,255,255,0.5)',
+            fontSize: 10, fontWeight: 700, color: 'text.secondary',
             letterSpacing: '0.08em', mb: 1.25,
           }}>
             SUGGESTED COLLECTION ACTIONS
@@ -272,7 +268,7 @@ function GapDetail({ gap, onAcknowledge, onNavigateVessel }: GapDetailProps) {
                     {i + 1}
                   </Typography>
                 </Box>
-                <Typography sx={{ fontSize: 12, color: 'rgba(255,255,255,0.72)', lineHeight: 1.55, flex: 1 }}>
+                <Typography sx={{ fontSize: 12, color: 'text.primary', lineHeight: 1.55, flex: 1 }}>
                   {action}
                 </Typography>
               </Box>
@@ -284,7 +280,7 @@ function GapDetail({ gap, onAcknowledge, onNavigateVessel }: GapDetailProps) {
         {(gap.relatedVesselId || gap.relatedNewsId) && (
           <Box sx={{ mb: 3 }}>
             <Typography sx={{
-              fontSize: 10, fontWeight: 700, color: 'rgba(255,255,255,0.5)',
+              fontSize: 10, fontWeight: 700, color: 'text.secondary',
               letterSpacing: '0.08em', mb: 1.25,
             }}>
               RELATED INTELLIGENCE
@@ -329,7 +325,7 @@ function GapDetail({ gap, onAcknowledge, onNavigateVessel }: GapDetailProps) {
       {/* Action footer */}
       <Box sx={{
         px: 3, py: 1.75,
-        borderTop: '1px solid rgba(255,255,255,0.07)',
+        borderTop: theme => `1px solid ${theme.palette.divider}`,
         display: 'flex', gap: 1.5, flexShrink: 0,
       }}>
         <Box
@@ -337,15 +333,11 @@ function GapDetail({ gap, onAcknowledge, onNavigateVessel }: GapDetailProps) {
           sx={{
             flex: 1, py: '8px', borderRadius: '7px', textAlign: 'center',
             cursor: 'pointer',
-            background: gap.acknowledged
-              ? 'rgba(239,83,80,0.1)'
-              : 'rgba(102,187,106,0.12)',
+            background: gap.acknowledged ? 'rgba(239,83,80,0.1)' : 'rgba(102,187,106,0.12)',
             border: `1px solid ${gap.acknowledged ? 'rgba(239,83,80,0.3)' : 'rgba(102,187,106,0.3)'}`,
             transition: 'background 0.15s',
             '&:hover': {
-              background: gap.acknowledged
-                ? 'rgba(239,83,80,0.18)'
-                : 'rgba(102,187,106,0.2)',
+              background: gap.acknowledged ? 'rgba(239,83,80,0.18)' : 'rgba(102,187,106,0.2)',
             },
           }}
         >
@@ -367,10 +359,9 @@ function EmptyDetail({ scanning }: { scanning: boolean }) {
     <Box sx={{
       height: '100%', display: 'flex', flexDirection: 'column',
       alignItems: 'center', justifyContent: 'center', gap: 2, p: 4,
-      color: 'rgba(255,255,255,0.25)',
     }}>
-      <AutoAwesomeIcon sx={{ fontSize: 38, opacity: 0.3 }} />
-      <Typography sx={{ fontSize: 13, textAlign: 'center', lineHeight: 1.6 }}>
+      <AutoAwesomeIcon sx={{ fontSize: 38, color: 'text.disabled', opacity: 0.5 }} />
+      <Typography sx={{ fontSize: 13, textAlign: 'center', lineHeight: 1.6, color: 'text.secondary' }}>
         {scanning
           ? 'C3 Assistant is scanning the intelligence corpus for gaps and stale data…'
           : 'Select a gap from the list to view C3 Assistant analysis and suggested collection actions.'}
@@ -396,18 +387,19 @@ function FilterBar({ active, gaps, onChange }: FilterBarProps) {
   }, [gaps]);
 
   const tabs: { key: 'all' | GapCategory; label: string; color: string }[] = [
-    { key: 'all',           label: 'All',       color: '#90CAF9' },
-    { key: 'vessel_intel',  label: 'Vessel',    color: CATEGORY_COLOR.vessel_intel },
-    { key: 'ais_gap',       label: 'AIS',       color: CATEGORY_COLOR.ais_gap },
-    { key: 'news_followup', label: 'News',      color: CATEGORY_COLOR.news_followup },
-    { key: 'infrastructure',label: 'Infra',     color: CATEGORY_COLOR.infrastructure },
-    { key: 'collection_req',label: 'Collection',color: CATEGORY_COLOR.collection_req },
+    { key: 'all',            label: 'All',        color: '#90CAF9' },
+    { key: 'vessel_intel',   label: 'Vessel',     color: CATEGORY_COLOR.vessel_intel },
+    { key: 'ais_gap',        label: 'AIS',        color: CATEGORY_COLOR.ais_gap },
+    { key: 'news_followup',  label: 'News',       color: CATEGORY_COLOR.news_followup },
+    { key: 'infrastructure', label: 'Infra',      color: CATEGORY_COLOR.infrastructure },
+    { key: 'collection_req', label: 'Collection', color: CATEGORY_COLOR.collection_req },
   ];
 
   return (
     <Box sx={{
       display: 'flex', flexWrap: 'wrap', gap: '4px',
-      px: 1.5, py: 1, borderBottom: '1px solid rgba(255,255,255,0.07)',
+      px: 1.5, py: 1,
+      borderBottom: theme => `1px solid ${theme.palette.divider}`,
       flexShrink: 0,
     }}>
       {tabs.map(({ key, label, color }) => {
@@ -421,25 +413,25 @@ function FilterBar({ active, gaps, onChange }: FilterBarProps) {
               display: 'inline-flex', alignItems: 'center', gap: '4px',
               px: '8px', height: 24, borderRadius: '6px',
               cursor: 'pointer',
-              background: isActive ? `${color}22` : 'transparent',
-              border: `1px solid ${isActive ? `${color}55` : 'rgba(255,255,255,0.07)'}`,
+              bgcolor: isActive ? `${color}22` : 'transparent',
+              border: theme => `1px solid ${isActive ? `${color}55` : theme.palette.divider}`,
               transition: 'all 0.15s',
-              '&:hover': { background: `${color}14`, borderColor: `${color}40` },
+              '&:hover': { bgcolor: `${color}14`, borderColor: `${color}40` },
             }}
           >
             <Typography sx={{
               fontSize: 10.5, fontWeight: isActive ? 600 : 400,
-              color: isActive ? color : 'rgba(255,255,255,0.5)',
+              color: isActive ? color : 'text.secondary',
             }}>
               {label}
             </Typography>
             {cnt > 0 && (
               <Box sx={{
                 minWidth: 14, height: 14, borderRadius: '4px', px: '3px',
-                background: isActive ? `${color}33` : 'rgba(255,255,255,0.08)',
+                bgcolor: isActive ? `${color}33` : 'action.selected',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
               }}>
-                <Typography sx={{ fontSize: 9, fontWeight: 700, color: isActive ? color : 'rgba(255,255,255,0.4)' }}>
+                <Typography sx={{ fontSize: 9, fontWeight: 700, color: isActive ? color : 'text.secondary' }}>
                   {cnt}
                 </Typography>
               </Box>
@@ -455,11 +447,11 @@ function FilterBar({ active, gaps, onChange }: FilterBarProps) {
 export default function InformationGap() {
   const { state, dispatch } = useApp();
 
-  const [gaps, setGaps]           = useState<InfoGap[]>(() => buildGaps());
+  const [gaps, setGaps]             = useState<InfoGap[]>(() => buildGaps());
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [filter, setFilter]       = useState<'all' | GapCategory>('all');
-  const [scanning, setScanning]   = useState(true);
-  const [lastScan, setLastScan]   = useState<Date | null>(null);
+  const [filter, setFilter]         = useState<'all' | GapCategory>('all');
+  const [scanning, setScanning]     = useState(true);
+  const [lastScan, setLastScan]     = useState<Date | null>(null);
 
   // Initial scan animation on mount
   useEffect(() => {
@@ -486,8 +478,6 @@ export default function InformationGap() {
 
   const handleNavigateVessel = useCallback((vesselId: string) => {
     dispatch({ type: 'SET_SELECTED_VESSEL', payload: vesselId });
-    // Navigate to VOI tracker — simplest: open a link. We use navigate via window.location for simplicity,
-    // but since we're already in the router, we'll just set selected vessel; user can go to VOI tab.
   }, [dispatch]);
 
   const filtered = useMemo(() =>
@@ -504,6 +494,9 @@ export default function InformationGap() {
   const highCount     = useMemo(() => gaps.filter(g => g.priority === 'high'     && !g.acknowledged).length, [gaps]);
   const mediumCount   = useMemo(() => gaps.filter(g => g.priority === 'medium'   && !g.acknowledged).length, [gaps]);
   const lowCount      = useMemo(() => gaps.filter(g => g.priority === 'low'      && !g.acknowledged).length, [gaps]);
+
+  // Suppress unused-import warning — PRIORITY_ORDER is re-exported for consumers
+  void PRIORITY_ORDER;
 
   // Auto-select first gap after scan completes
   useEffect(() => {
@@ -522,9 +515,9 @@ export default function InformationGap() {
   return (
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
       {/* Page header — merged with C3 Assistant agent status */}
-      <Box sx={{
+      <Box data-tour-id="gap-page-header" sx={{
         px: 3, pt: 2, pb: 0,
-        borderBottom: '1px solid rgba(255,255,255,0.07)',
+        borderBottom: theme => `1px solid ${theme.palette.divider}`,
         flexShrink: 0,
       }}>
         {/* Title + status row */}
@@ -549,7 +542,7 @@ export default function InformationGap() {
                     animation: 'gap-pulse 1s ease-in-out infinite',
                     '@keyframes gap-pulse': {
                       '0%,100%': { opacity: 1, transform: 'scale(1)' },
-                      '50%': { opacity: 0.4, transform: 'scale(0.7)' },
+                      '50%':     { opacity: 0.4, transform: 'scale(0.7)' },
                     },
                   }} />
                   <Typography sx={{ fontSize: 9, color: '#FFA726', fontWeight: 600, letterSpacing: '0.08em' }}>
@@ -565,7 +558,7 @@ export default function InformationGap() {
                 </Box>
               )}
             </Box>
-            <Typography sx={{ fontSize: 10, color: 'rgba(255,255,255,0.38)', mt: '1px' }}>
+            <Typography sx={{ fontSize: 10, color: 'text.secondary', mt: '1px' }}>
               {scanning
                 ? 'Analysing intelligence corpus…'
                 : lastScan
@@ -579,9 +572,10 @@ export default function InformationGap() {
                 size="small"
                 onClick={handleRescan}
                 disabled={scanning}
-                sx={{ color: 'rgba(255,255,255,0.4)', '&:hover': { color: '#29B6F6' } }}
+                sx={{ color: 'text.secondary', '&:hover': { color: '#29B6F6' } }}
               >
-                <RefreshIcon sx={{ fontSize: 16,
+                <RefreshIcon sx={{
+                  fontSize: 16,
                   animation: scanning ? 'gap-spin 1s linear infinite' : 'none',
                   '@keyframes gap-spin': { from: { transform: 'rotate(0deg)' }, to: { transform: 'rotate(360deg)' } },
                 }} />
@@ -619,7 +613,7 @@ export default function InformationGap() {
                 }}>
                   <Typography sx={{ fontSize: 9, fontWeight: 800, color, lineHeight: 1 }}>{count}</Typography>
                 </Box>
-                <Typography sx={{ fontSize: 9, color: 'rgba(255,255,255,0.4)', letterSpacing: '0.05em' }}>
+                <Typography sx={{ fontSize: 9, color: 'text.secondary', letterSpacing: '0.05em' }}>
                   {label}
                 </Typography>
               </Box>
@@ -634,27 +628,32 @@ export default function InformationGap() {
         {/* Left: gap list */}
         <Box sx={{
           width: 320, flexShrink: 0, display: 'flex', flexDirection: 'column',
-          borderRight: '1px solid rgba(255,255,255,0.07)', overflow: 'hidden',
+          borderRight: theme => `1px solid ${theme.palette.divider}`,
+          overflow: 'hidden',
         }}>
           <FilterBar active={filter} gaps={gaps} onChange={setFilter} />
 
           <Box sx={{
             flex: 1, overflow: 'auto',
             '&::-webkit-scrollbar': { width: 4 },
-            '&::-webkit-scrollbar-thumb': { background: 'rgba(255,255,255,0.1)', borderRadius: 2 },
+            '&::-webkit-scrollbar-thumb': { background: 'rgba(128,128,128,0.35)', borderRadius: 2 },
           }}>
             {scanning
               ? Array.from({ length: 5 }).map((_, i) => (
-                  <Box key={i} sx={{ px: 1.5, py: 1.5, borderBottom: '1px solid rgba(255,255,255,0.05)', opacity: 0.4 }}>
-                    <Box sx={{ height: 10, width: '60%', borderRadius: 1, background: 'rgba(255,255,255,0.1)', mb: 1 }} />
-                    <Box sx={{ height: 8, width: '85%', borderRadius: 1, background: 'rgba(255,255,255,0.07)', mb: 0.5 }} />
-                    <Box sx={{ height: 8, width: '70%', borderRadius: 1, background: 'rgba(255,255,255,0.05)' }} />
+                  <Box key={i} sx={{
+                    px: 1.5, py: 1.5,
+                    borderBottom: theme => `1px solid ${theme.palette.divider}`,
+                    opacity: 0.5,
+                  }}>
+                    <Box sx={{ height: 10, width: '60%', borderRadius: 1, bgcolor: 'action.hover', mb: 1 }} />
+                    <Box sx={{ height: 8,  width: '85%', borderRadius: 1, bgcolor: 'action.hover', mb: 0.5 }} />
+                    <Box sx={{ height: 8,  width: '70%', borderRadius: 1, bgcolor: 'action.hover' }} />
                   </Box>
                 ))
               : filtered.length === 0
                 ? (
                   <Box sx={{ p: 3, textAlign: 'center' }}>
-                    <Typography sx={{ fontSize: 12, color: 'rgba(255,255,255,0.3)' }}>
+                    <Typography sx={{ fontSize: 12, color: 'text.disabled' }}>
                       No gaps in this category.
                     </Typography>
                   </Box>
@@ -673,15 +672,16 @@ export default function InformationGap() {
           {/* List footer summary */}
           {!scanning && (
             <Box sx={{
-              px: 1.5, py: 1, borderTop: '1px solid rgba(255,255,255,0.07)',
+              px: 1.5, py: 1,
+              borderTop: theme => `1px solid ${theme.palette.divider}`,
               display: 'flex', alignItems: 'center', justifyContent: 'space-between',
               flexShrink: 0,
             }}>
-              <Typography sx={{ fontSize: 9.5, color: 'rgba(255,255,255,0.3)' }}>
+              <Typography sx={{ fontSize: 9.5, color: 'text.disabled' }}>
                 {filtered.filter(g => !g.acknowledged).length} open ·{' '}
                 {filtered.filter(g => g.acknowledged).length} collected
               </Typography>
-              <Typography sx={{ fontSize: 9.5, color: 'rgba(255,255,255,0.2)' }}>
+              <Typography sx={{ fontSize: 9.5, color: 'text.disabled' }}>
                 {filtered.length} total
               </Typography>
             </Box>

@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import TopBar from './TopBar';
 import C3FloatingChat from '../assistant/C3AssistantFloatingChat';
+import C3TourManager from '../tour/C3TourManager';
 
 export default function Layout() {
   const location = useLocation();
@@ -26,6 +27,7 @@ export default function Layout() {
         <Outlet />
       </Box>
       <C3FloatingChat />
+      <C3TourManager />
     </Box>
   );
 }
