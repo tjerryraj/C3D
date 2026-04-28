@@ -382,7 +382,9 @@ function bgVesselPopupHtml(v: typeof backgroundVessels[0]): string {
 
 function BackgroundVesselLayer({ visible }: { visible: boolean }) {
   const map = useMap();
+  const { state, dispatch } = useApp();
   const layerRef = useRef<L.LayerGroup | null>(null);
+  const flagFilters = state.vesselFilters.flags;
 
   useEffect(() => {
     if (layerRef.current) {
@@ -394,7 +396,11 @@ function BackgroundVesselLayer({ visible }: { visible: boolean }) {
     const renderer = L.canvas({ padding: 0.5 });
     const group = L.layerGroup();
 
-    backgroundVessels.forEach(v => {
+    const visibleVessels = flagFilters.length > 0
+      ? backgroundVessels.filter(v => flagFilters.includes(v.flag))
+      : backgroundVessels;
+
+    visibleVessels.forEach(v => {
       const marker = L.circleMarker([v.lat, v.lon], {
         radius: 3,
         color: BG_COLOR[v.type],
@@ -405,20 +411,21 @@ function BackgroundVesselLayer({ visible }: { visible: boolean }) {
         interactive: true,
       } as L.CircleMarkerOptions);
 
-      marker.bindPopup(bgVesselPopupHtml(v), {
-        maxWidth: 260,
-        className: 'maritime-bg-popup',
+      // Hover tooltip (name + type)
+      marker.bindTooltip(
+        `<div style="font-size:11px;font-family:Inter,sans-serif"><b>${v.name}</b><br/>${v.flag} · ${v.type}</div>`,
+        { sticky: true, className: 'maritime-tooltip' }
+      );
+
+      // Click → open the MUI BgVesselDetailPanel (same as /findvessel)
+      marker.on('click', () => {
+        dispatch({ type: 'SET_SELECTED_BG_VESSEL', payload: v.mmsi });
       });
 
       marker.on('mouseover', function() {
         (marker as L.CircleMarker).setStyle({ radius: 5, fillOpacity: 1 } as L.CircleMarkerOptions);
       });
       marker.on('mouseout', function() {
-        if (!(marker as L.CircleMarker & { _popup?: { isOpen(): boolean } })._popup?.isOpen()) {
-          (marker as L.CircleMarker).setStyle({ radius: 3, fillOpacity: 0.7 } as L.CircleMarkerOptions);
-        }
-      });
-      marker.on('popupclose', function() {
         (marker as L.CircleMarker).setStyle({ radius: 3, fillOpacity: 0.7 } as L.CircleMarkerOptions);
       });
 
@@ -434,7 +441,8 @@ function BackgroundVesselLayer({ visible }: { visible: boolean }) {
         layerRef.current = null;
       }
     };
-  }, [map, visible]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [map, visible, dispatch, flagFilters]);
 
   return null;
 }
@@ -443,8 +451,17 @@ function BackgroundVesselLayer({ visible }: { visible: boolean }) {
 function MapLayers({ visibility }: { visibility: LayerVisibility }) {
   const map = useMap();
   const { state, dispatch } = useApp();
-  const { vessels, anomalyEvents, incidentEvents, selectedVesselId, darkMode } = state;
+  const { vessels, anomalyEvents, incidentEvents, selectedVesselId, darkMode, vesselFilters } = state;
   const layersRef = useRef<L.Layer[]>([]);
+
+  // Fly-to handler — triggered by /findvessel command in C3 chat
+  useEffect(() => {
+    if (!state.mapFlyTo) return;
+    const { lat, lon, zoom } = state.mapFlyTo;
+    map.flyTo([lat, lon], zoom ?? 9, { animate: true, duration: 1.2 });
+    dispatch({ type: 'SET_MAP_FLY_TO', payload: null });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.mapFlyTo]);
 
   useEffect(() => {
     // Clear all layers
@@ -557,7 +574,10 @@ function MapLayers({ visibility }: { visibility: LayerVisibility }) {
 
     // ── Vessel markers ────────────────────────────────────────────────────
     if (visibility.trackedVessels) {
-      vessels.forEach(vessel => {
+      const visibleVessels = vesselFilters.flags.length > 0
+        ? vessels.filter(v => vesselFilters.flags.includes(v.flag))
+        : vessels;
+      visibleVessels.forEach(vessel => {
         const selected = vessel.id === selectedVesselId;
         const marker = L.marker([vessel.position.lat, vessel.position.lon], {
           icon: vesselIcon(vessel, selected),
@@ -587,7 +607,7 @@ function MapLayers({ visibility }: { visibility: LayerVisibility }) {
       });
     }
 
-  }, [map, vessels, anomalyEvents, incidentEvents, selectedVesselId, darkMode, dispatch, visibility]);
+  }, [map, vessels, anomalyEvents, incidentEvents, selectedVesselId, darkMode, dispatch, visibility, vesselFilters]);
 
   return null;
 }

@@ -3,6 +3,7 @@ import type {
   AppState, Vessel, AnomalyRule, ThreatScenario, AnomalyEvent,
   NewsArticle, C3Message, ThreatLevel, IncidentEvent,
 } from '../types';
+import { generateBoardingReportPdf } from '../utils/boardingReportPdf';
 import { initialVessels } from '../data/mockVessels';
 import { initialAnomalyRules } from '../data/anomalyRules';
 import { initialThreatScenarios } from '../data/threatScenarios';
@@ -15,6 +16,9 @@ type Action =
   | { type: 'ADD_ANOMALY_EVENT'; payload: AnomalyEvent }
   | { type: 'ADD_INCIDENT_EVENT'; payload: IncidentEvent }
   | { type: 'ACKNOWLEDGE_INCIDENT'; payload: string }
+  | { type: 'REMOVE_ANOMALY_EVENT'; payload: string }
+  | { type: 'REMOVE_INCIDENT_EVENT'; payload: string }
+  | { type: 'CLEAR_ALL_ALERTS' }
   | { type: 'ADD_ANOMALY_RULE'; payload: AnomalyRule }
   | { type: 'UPDATE_ANOMALY_RULE'; payload: { id: string; updates: Partial<AnomalyRule> } }
   | { type: 'ADD_THREAT_SCENARIO'; payload: ThreatScenario }
@@ -26,7 +30,14 @@ type Action =
   | { type: 'SET_DEMO_RUNNING'; payload: boolean }
   | { type: 'SET_DEMO_STEP'; payload: number }
   | { type: 'SET_SELECTED_VESSEL'; payload: string | null }
-  | { type: 'ACKNOWLEDGE_ANOMALY'; payload: string };
+  | { type: 'ACKNOWLEDGE_ANOMALY'; payload: string }
+  | { type: 'SET_INVESTIGATED_ALERT'; payload: { alertId: string; messageId: string } }
+  | { type: 'SET_FOCUS_C3_MESSAGE'; payload: string | null }
+  | { type: 'SET_MAP_FLY_TO'; payload: { lat: number; lon: number; zoom?: number } | null }
+  | { type: 'SET_SELECTED_BG_VESSEL'; payload: string | null }
+  | { type: 'ADD_FLAG_FILTER'; payload: string }
+  | { type: 'REMOVE_FLAG_FILTER'; payload: string }
+  | { type: 'CLEAR_VESSEL_FILTERS' };
 
 const _now = Date.now();
 const initialC3Messages: C3Message[] = [
@@ -83,12 +94,17 @@ const initialState: AppState = {
   demoStep: 0,
   darkMode: true,
   breakingNewsId: null,
+  investigatedAlertIds: {},
+  focusC3MessageId: null,
+  mapFlyTo: null,
+  selectedBgVesselMmsi: null,
+  vesselFilters: { flags: [] },
 };
 
 function reducer(state: AppState, action: Action): AppState {
   switch (action.type) {
     case 'SET_DARK_MODE': return { ...state, darkMode: action.payload };
-    case 'SET_SELECTED_VESSEL': return { ...state, selectedVesselId: action.payload };
+    case 'SET_SELECTED_VESSEL': return { ...state, selectedVesselId: action.payload, selectedBgVesselMmsi: null };
     case 'SET_BREAKING_NEWS': return { ...state, breakingNewsId: action.payload };
 
     case 'UPDATE_VESSEL':
@@ -151,6 +167,43 @@ function reducer(state: AppState, action: Action): AppState {
         ),
       };
 
+    case 'REMOVE_ANOMALY_EVENT':
+      return { ...state, anomalyEvents: state.anomalyEvents.filter(e => e.id !== action.payload) };
+
+    case 'REMOVE_INCIDENT_EVENT':
+      return { ...state, incidentEvents: state.incidentEvents.filter(e => e.id !== action.payload) };
+
+    case 'CLEAR_ALL_ALERTS':
+      return { ...state, anomalyEvents: [], incidentEvents: [] };
+
+    case 'SET_INVESTIGATED_ALERT':
+      return {
+        ...state,
+        investigatedAlertIds: {
+          ...state.investigatedAlertIds,
+          [action.payload.alertId]: action.payload.messageId,
+        },
+      };
+
+    case 'SET_FOCUS_C3_MESSAGE':
+      return { ...state, focusC3MessageId: action.payload };
+
+    case 'SET_MAP_FLY_TO':
+      return { ...state, mapFlyTo: action.payload };
+
+    case 'SET_SELECTED_BG_VESSEL':
+      return { ...state, selectedBgVesselMmsi: action.payload, selectedVesselId: null };
+
+    case 'ADD_FLAG_FILTER':
+      if (state.vesselFilters.flags.includes(action.payload)) return state;
+      return { ...state, vesselFilters: { ...state.vesselFilters, flags: [...state.vesselFilters.flags, action.payload] } };
+
+    case 'REMOVE_FLAG_FILTER':
+      return { ...state, vesselFilters: { ...state.vesselFilters, flags: state.vesselFilters.flags.filter(f => f !== action.payload) } };
+
+    case 'CLEAR_VESSEL_FILTERS':
+      return { ...state, vesselFilters: { flags: [] } };
+
     default: return state;
   }
 }
@@ -163,6 +216,10 @@ interface AppContextType {
   sendC3Message: (text: string) => void;
   acceptRecommendation: (messageId: string, recommendation: C3Message['recommendation']) => void;
   rejectRecommendation: (messageId: string) => void;
+  generateBoardingReport: (vesselId: string) => void;
+  investigateAlert: (alertId: string, kind: 'anomaly' | 'incident') => void;
+  focusInvestigation: (alertId: string) => void;
+  navigateToVessel: (vesselId: string) => void;
 }
 
 const AppContext = createContext<AppContextType | null>(null);
@@ -391,6 +448,193 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }, 1200);
   }, []);
 
+  const generateBoardingReport = useCallback((vesselId: string) => {
+    const vessel = state.vessels.find(v => v.id === vesselId);
+    if (!vessel) return;
+
+    // User request message
+    dispatch({
+      type: 'ADD_C3_MESSAGE',
+      payload: {
+        id: `user_${Date.now()}`,
+        role: 'user',
+        content: `Generate a boarding operations report for ${vessel.name} (IMO ${vessel.imo}).`,
+        timestamp: new Date().toISOString(),
+      },
+    });
+
+    // Generate PDF (synchronous) and produce a blob URL
+    const blobUrl  = generateBoardingReportPdf(
+      vessel,
+      state.anomalyEvents,
+      state.threatScenarios,
+      state.anomalyRules,
+    );
+    const fileName = `Boarding_Report_${vessel.name.replace(/\s+/g, '_')}_${new Date().toISOString().slice(0, 10)}.pdf`;
+
+    // C3 Assistant response with the report attachment
+    const threatSummary =
+      vessel.threatLevel === 'none' ? 'no significant threat indicators' :
+      vessel.threatLevel === 'low'  ? 'low-level indicators only' :
+      vessel.threatLevel === 'medium' ? `medium threat — ${vessel.activeAnomalies.length} active anomal${vessel.activeAnomalies.length === 1 ? 'y' : 'ies'}` :
+      vessel.threatLevel === 'high' ? `elevated threat (score ${vessel.threatScore}/200) — recommend heightened vigilance` :
+      `CRITICAL threat (score ${vessel.threatScore}/200) — full PPE and armed escort recommended`;
+
+    dispatch({
+      type: 'ADD_C3_MESSAGE',
+      payload: {
+        id: `c3_report_${Date.now()}`,
+        role: 'assistant',
+        content: `**Boarding Operations Report — ${vessel.name}**\n\nReport compiled. The document includes vessel identity, crew manifest (${vessel.crewCount} persons), cargo and ISPS security status, last 10 ports of call, vessel architectural layout, last boarding record, recent anomaly events, and full threat assessment.\n\n**Threat summary:** ${threatSummary}.\n\nClick the link below to download the PDF.`,
+        timestamp: new Date().toISOString(),
+        report: { vesselName: vessel.name, fileName, blobUrl },
+      },
+    });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.vessels, state.anomalyEvents, state.threatScenarios, state.anomalyRules]);
+
+  const focusInvestigation = useCallback((alertId: string) => {
+    const msgId = state.investigatedAlertIds[alertId];
+    if (msgId) dispatch({ type: 'SET_FOCUS_C3_MESSAGE', payload: msgId });
+  }, [state.investigatedAlertIds]);
+
+  const navigateToVessel = useCallback((vesselId: string) => {
+    const vessel = state.vessels.find(v => v.id === vesselId);
+    if (!vessel) return;
+    dispatch({ type: 'SET_SELECTED_VESSEL', payload: vesselId });
+    dispatch({ type: 'SET_MAP_FLY_TO', payload: { lat: vessel.position.lat, lon: vessel.position.lon, zoom: 9 } });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.vessels]);
+
+  const investigateAlert = useCallback((alertId: string, kind: 'anomaly' | 'incident') => {
+    const anomalyEvent  = kind === 'anomaly'   ? state.anomalyEvents.find(e => e.id === alertId)   : undefined;
+    const incidentEvent = kind === 'incident'  ? state.incidentEvents.find(e => e.id === alertId)  : undefined;
+
+    if (!anomalyEvent && !incidentEvent) return;
+
+    // Pre-generate the c3 message ID so we can store the mapping immediately
+    const c3MsgId = `c3_inv_${Date.now()}`;
+    dispatch({ type: 'SET_INVESTIGATED_ALERT', payload: { alertId, messageId: c3MsgId } });
+
+    // ── User message ──────────────────────────────────────────────────────
+    const subject = anomalyEvent
+      ? `${anomalyEvent.ruleName} alert on ${anomalyEvent.vesselName}`
+      : incidentEvent!.title;
+    dispatch({
+      type: 'ADD_C3_MESSAGE',
+      payload: {
+        id: `user_inv_${Date.now()}`,
+        role: 'user',
+        content: `Investigate: ${subject}`,
+        timestamp: new Date().toISOString(),
+      },
+    });
+
+    // ── Generate contextual analysis ──────────────────────────────────────
+    setTimeout(() => {
+      let content = '';
+
+      if (anomalyEvent) {
+        const vessel = state.vessels.find(v => v.id === anomalyEvent.vesselId);
+        const rule   = state.anomalyRules.find(r => r.id === anomalyEvent.ruleId);
+        const cat    = rule?.category ?? 'operational';
+        const sev    = anomalyEvent.severity;
+        const ts     = new Date(anomalyEvent.timestamp).toLocaleTimeString('en-GB', { hour12: false });
+
+        // Lead paragraph
+        const threatContext = vessel
+          ? `**${vessel.name}** (IMO ${vessel.imo} · ${vessel.flag}) currently carries a threat score of **${vessel.threatScore}/200** (${vessel.threatLevel.toUpperCase()}).`
+          : `Vessel record not found in current tracking database.`;
+
+        // Category-specific analysis
+        const catAnalysis: Record<string, string> = {
+          identity: `This is an identity-layer anomaly — the most reliable indicator of deliberate deception. AIS manipulation or identity mismatches are routinely used by sanctioned operators to conceal vessel movements. Cross-referencing IMO registry against declared MMSI and flag state is the immediate priority.`,
+          movement: `Movement anomalies at this severity level often indicate covert rendezvous operations, ship-to-ship transfers, or deliberate concealment of a vessel's position. The loitering or dark period should be correlated against nearby vessel traffic to identify potential counterparts.`,
+          operational: `Operational anomalies indicate non-standard conduct inconsistent with declared voyage purpose. This warrants a review of the vessel's port state control history, recent cargo declarations, and operator ownership chain for sanctioned entity linkage.`,
+          cargo:  `Cargo anomalies carry proliferation and smuggling risk. HAZMAT declarations should be verified against shipper/consignee databases. I recommend requesting the full Dangerous Goods Manifest and cross-referencing consignee against OFAC and EU consolidated lists.`,
+          crew:   `Crew anomalies can indicate document fraud, sanctions linkage through crew nationality, or a compromised master. Priority actions: verify crew list against IMO crew certification database, run nationalities against travel ban registers, and confirm seamen's book validity.`,
+          association: `Association-layer detections carry the highest confidence for sanctions evasion. Sanctioned entity links are rarely incidental. This vessel should be escalated to the relevant financial intelligence unit and flag state authority for immediate review.`,
+          infrastructure: `Infrastructure proximity events near submarine cable routes or port approaches require immediate attention. The combination of low speed, AIS gaps, and cable proximity is a known pre-positioning pattern. Coordinate with cable operators and relevant naval assets.`,
+        };
+
+        const actionsByCategory: Record<string, string[]> = {
+          identity:      ['Cross-check IMO against Lloyd\'s Register and flag state registry', 'Verify MMSI assignment against ITU database', 'Check for prior name changes or flag-hopping history'],
+          movement:      ['Correlate dark period against nearby vessel AIS tracks', 'Request satellite imagery for the affected area and time window', 'Check for STS transfer evidence using radar/optical assets'],
+          operational:   ['Request Port State Control inspection at next port of call', 'Pull full voyage history and compare against declared route', 'Verify owner/operator against OFAC SDN and EU consolidated lists'],
+          cargo:         ['Request full Dangerous Goods Manifest from master', 'Cross-check shipper/consignee against sanctions databases', 'Consider requesting physical inspection at next anchorage'],
+          crew:          ['Verify crew list against IMO STCW database', 'Run all nationalities against travel ban and watch-list registers', 'Confirm seamen\'s book validity with issuing flag state'],
+          association:   ['Escalate to financial intelligence unit', 'Notify flag state authority and request detention review', 'Cross-reference beneficial owner network for additional linked vessels'],
+          infrastructure:['Alert submarine cable operator(s) in affected corridor', 'Request naval asset repositioning for overwatch', 'Initiate contact with vessel via VHF Ch.16 and request intentions'],
+        };
+
+        const actions = actionsByCategory[cat] ?? actionsByCategory.operational;
+
+        content = `**Investigation: ${anomalyEvent.ruleName}**\n` +
+          `Triggered at ${ts} · Severity: ${sev.toUpperCase()}\n\n` +
+          `${threatContext}\n\n` +
+          `**Alert detail:** ${anomalyEvent.details}\n\n` +
+          `**Assessment:** ${catAnalysis[cat] ?? catAnalysis.operational}\n\n` +
+          (vessel?.activeAnomalies && vessel.activeAnomalies.length > 1
+            ? `**Concurrent anomalies on this vessel:** ${vessel.activeAnomalies.length - 1} other rule${vessel.activeAnomalies.length > 2 ? 's' : ''} active — ${sev === 'high' || sev === 'critical' ? 'this pattern is consistent with coordinated evasion activity' : 'cross-correlate for pattern confirmation'}.\n\n`
+            : '') +
+          `**Recommended actions:**\n${actions.map((a, i) => `${i + 1}. ${a}`).join('\n')}`;
+      }
+
+      if (incidentEvent) {
+        const relatedVessels = incidentEvent.relatedVesselIds
+          .map(id => state.vessels.find(v => v.id === id))
+          .filter(Boolean);
+
+        const incidentAnalysis: Record<string, string> = {
+          piracy:              `Piracy incidents in this region typically involve fast-attack skiffs operating from a mother vessel within 50–80 nm. The attack profile should be compared against small vessel tracks in the 12 hours preceding the incident. Immediate safety-of-life notifications to vessels within 50 nm are the priority.`,
+          armed_boarding:      `Armed boarding represents a direct threat to crew safety and vessel integrity. This escalation level indicates a coordinated and pre-planned operation. All vessels within 100 nm should be notified immediately. Flag state and naval authority coordination is required within the hour.`,
+          cable_interference:  `Submarine cable interference events may be opportunistic (anchor drag, fishing gear) or deliberate (grey-zone sabotage). Given current threat levels in this AOR, deliberate action cannot be excluded. I recommend correlating the incident time and position against all vessels that transited within 2 nm of the cable route in the preceding 24 hours.`,
+          explosion:           `Maritime explosion events require immediate mass-casualty and pollution response coordination. Simultaneously, the cause must be investigated — accident, structural failure, or deliberate attack. Vessels in the vicinity should be directed to standby for rescue operations while the scene is secured.`,
+          collision:           `Collision events carry both safety-of-life and potential environmental risk. Beyond immediate SAR response, the circumstances of the collision — speeds, courses, visibility — should be investigated for gross negligence or deliberate ramming. AIS track reconstruction is the first analytical step.`,
+          grounding:           `Grounding incidents may indicate navigation errors, chart discrepancies, or deliberate beaching. For vessels with elevated threat profiles, deliberate grounding to avoid boarding or inspection is a known tactic. Review the vessel's course changes in the 2 hours preceding the incident.`,
+        };
+
+        const incidentActions: Record<string, string[]> = {
+          piracy:             ['Issue Maritime Safety Information (MSI) broadcast to all vessels within 50 nm', 'Alert regional naval coordination centre', 'Request RHIB / helicopter dispatch if assets available'],
+          armed_boarding:     ['Declare MAYDAY on behalf of vessel if comms lost', 'Notify flag state, nearest coastal state, and naval authority immediately', 'Activate hostage negotiation and response protocol'],
+          cable_interference: ['Notify cable operator(s) for affected route segment', 'Deploy maritime patrol asset to investigate and establish security perimeter', 'Initiate retroactive AIS analysis for all vessels within 2 nm in preceding 24 h'],
+          explosion:          ['Coordinate SAR with nearest MRCC', 'Deploy HAZMAT response if pollution risk confirmed', 'Preserve evidence chain for post-incident investigation'],
+          collision:          ['Direct all vessels in vicinity to standby for SAR', 'Notify nearest port authority and MRCC', 'Request AIS track and VDR data from both vessels'],
+          grounding:          ['Alert Lloyd\'s and P&I Club for pollution liability assessment', 'Request salvage tug standby', 'Notify coastal state authority for environmental protection response'],
+        };
+
+        const iType = incidentEvent.type;
+        const analysis = incidentAnalysis[iType] ?? incidentAnalysis.piracy;
+        const actions  = incidentActions[iType] ?? incidentActions.piracy;
+        const ts       = new Date(incidentEvent.timestamp).toLocaleTimeString('en-GB', { hour12: false });
+        const vesselContext = relatedVessels.length > 0
+          ? `**Related vessels:** ${relatedVessels.map(v => `${v!.name} (${v!.threatLevel.toUpperCase()}, score ${v!.threatScore})`).join(', ')}.`
+          : 'No tracked vessels directly linked to this incident in current database.';
+
+        content = `**Investigation: ${incidentEvent.title}**\n` +
+          `Reported at ${ts} · Severity: ${incidentEvent.severity.toUpperCase()}\n\n` +
+          `${incidentEvent.description}\n\n` +
+          `${vesselContext}\n\n` +
+          `**Assessment:** ${analysis}\n\n` +
+          `**Recommended actions:**\n${actions.map((a, i) => `${i + 1}. ${a}`).join('\n')}`;
+      }
+
+      dispatch({
+        type: 'ADD_C3_MESSAGE',
+        payload: {
+          id: c3MsgId,
+          role: 'assistant',
+          content,
+          timestamp: new Date().toISOString(),
+          triggerType: 'anomaly_cluster',
+        },
+      });
+      // Open chat and scroll to the new message
+      dispatch({ type: 'SET_FOCUS_C3_MESSAGE', payload: c3MsgId });
+    }, 900);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.anomalyEvents, state.incidentEvents, state.vessels, state.anomalyRules]);
+
   const rejectRecommendation = useCallback((messageId: string) => {
     void messageId;
     dispatch({
@@ -414,7 +658,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <AppContext.Provider value={{ state, dispatch, startDemo, stopDemo, sendC3Message, acceptRecommendation, rejectRecommendation }}>
+    <AppContext.Provider value={{ state, dispatch, startDemo, stopDemo, sendC3Message, acceptRecommendation, rejectRecommendation, generateBoardingReport, investigateAlert, focusInvestigation, navigateToVessel }}>
       {children}
     </AppContext.Provider>
   );

@@ -11,6 +11,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import TuneIcon from '@mui/icons-material/Tune';
 import { useApp } from '../../context/AppContext';
 import type { AnomalyRule, C3Message, RuleParameter } from '../../types';
+import ManageSearchIcon from '@mui/icons-material/ManageSearch';
 
 // ── Category colour palette ──────────────────────────────────────────────────
 const CATEGORY_COLORS: Record<string, string> = {
@@ -351,7 +352,7 @@ function C3RecommendationPanel() {
 
 // ── Page ─────────────────────────────────────────────────────────────────────
 export default function AnomalyManager() {
-  const { state } = useApp();
+  const { state, investigateAlert, focusInvestigation } = useApp();
   const { anomalyRules, anomalyEvents, c3Messages } = state;
   const [search, setSearch] = useState('');
   const [filterCategory, setFilterCategory] = useState<string | null>(null);
@@ -482,28 +483,74 @@ export default function AnomalyManager() {
                   </Box>
                 ) : (
                   <Box sx={{ maxHeight: 380, overflowY: 'auto' }}>
-                    {recentEvents.map((event, idx) => (
-                      <Box key={event.id}>
-                        {idx > 0 && <Divider sx={{ opacity: 0.2 }} />}
-                        <Box sx={{ py: 1 }}>
-                          <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.3 }}>
-                            <Typography variant="caption" fontWeight={700} sx={{ color: '#FFA726' }}>
-                              {event.vesselName}
+                    {recentEvents.map((event, idx) => {
+                      const alreadyInvestigated = !!state.investigatedAlertIds[event.id];
+                      return (
+                        <Box key={event.id}>
+                          {idx > 0 && <Divider sx={{ opacity: 0.2 }} />}
+                          <Box sx={{ py: 1 }}>
+                            <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.3 }}>
+                              <Typography variant="caption" fontWeight={700} sx={{ color: '#FFA726' }}>
+                                {event.vesselName}
+                              </Typography>
+                              <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.65rem' }}>
+                                {new Date(event.timestamp).toLocaleTimeString()}
+                              </Typography>
+                            </Box>
+                            <Typography variant="caption" fontWeight={600} display="block">
+                              {event.ruleName}
                             </Typography>
-                            <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.65rem' }}>
-                              {new Date(event.timestamp).toLocaleTimeString()}
+                            <Typography variant="caption" color="text.secondary"
+                              sx={{ fontSize: '0.68rem', lineHeight: 1.4 }}>
+                              {event.details.substring(0, 100)}…
                             </Typography>
+
+                            {/* Investigate / View in Chat button */}
+                            <Box sx={{ mt: 0.75 }}>
+                              {alreadyInvestigated ? (
+                                <Tooltip title="Jump to the existing investigation in C3 Assistant chat">
+                                  <Button
+                                    size="small"
+                                    startIcon={<ManageSearchIcon sx={{ fontSize: 12 }} />}
+                                    onClick={() => focusInvestigation(event.id)}
+                                    sx={{
+                                      fontSize: '0.62rem', py: 0.2, px: 0.75, minWidth: 0,
+                                      color: '#66BB6A',
+                                      border: '1px solid rgba(102,187,106,0.3)',
+                                      borderRadius: 1,
+                                      background: 'rgba(102,187,106,0.07)',
+                                      textTransform: 'none',
+                                      '&:hover': { background: 'rgba(102,187,106,0.15)', border: '1px solid rgba(102,187,106,0.5)' },
+                                    }}
+                                  >
+                                    View investigation
+                                  </Button>
+                                </Tooltip>
+                              ) : (
+                                <Tooltip title="Ask C3 Assistant to investigate this anomaly">
+                                  <Button
+                                    size="small"
+                                    startIcon={<AutoAwesomeIcon sx={{ fontSize: 12 }} />}
+                                    onClick={() => investigateAlert(event.id, 'anomaly')}
+                                    sx={{
+                                      fontSize: '0.62rem', py: 0.2, px: 0.75, minWidth: 0,
+                                      color: '#29B6F6',
+                                      border: '1px solid rgba(41,182,246,0.3)',
+                                      borderRadius: 1,
+                                      background: 'rgba(41,182,246,0.07)',
+                                      textTransform: 'none',
+                                      '&:hover': { background: 'rgba(41,182,246,0.15)', border: '1px solid rgba(41,182,246,0.5)' },
+                                    }}
+                                  >
+                                    Investigate
+                                  </Button>
+                                </Tooltip>
+                              )}
+                            </Box>
                           </Box>
-                          <Typography variant="caption" fontWeight={600} display="block">
-                            {event.ruleName}
-                          </Typography>
-                          <Typography variant="caption" color="text.secondary"
-                            sx={{ fontSize: '0.68rem', lineHeight: 1.4 }}>
-                            {event.details.substring(0, 100)}…
-                          </Typography>
                         </Box>
-                      </Box>
-                    ))}
+                      );
+                    })}
                   </Box>
                 )}
               </CardContent>

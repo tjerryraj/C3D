@@ -3,10 +3,12 @@ import MaritimeMap from '../map/MaritimeMap';
 import {
   BreakingNewsBanner,
   VesselDetailPanel,
+  BgVesselDetailPanel,
   AlertFeedPanel,
   MapStatsStrip,
   C3NotificationPanel,
   MapLegend,
+  VesselFilterWidget,
 } from '../map/MapOverlays';
 import { useApp } from '../../context/AppContext';
 
@@ -28,11 +30,15 @@ export default function Dashboard() {
       {/* Right side: alert feed */}
       <AlertFeedPanel />
 
-      {/* Left side: selected vessel detail */}
+      {/* Left side: selected vessel detail (tracked or background) */}
       <VesselDetailPanel />
+      <BgVesselDetailPanel />
 
       {/* Bottom center: stats strip */}
       <MapStatsStrip />
+
+      {/* Top left: active vessel filters (only visible when filters are set) */}
+      <VesselFilterWidget />
 
       {/* Bottom left: map legend */}
       <MapLegend />

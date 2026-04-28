@@ -2,9 +2,10 @@ import { useState, useMemo } from 'react';
 import {
   Box, Typography, TextField, InputAdornment, Chip, Paper, Divider,
   List, ListItemButton, ListItemText, ListItemAvatar, Avatar,
-  Tab, Tabs, Grid, Stack, Tooltip,
+  Tab, Tabs, Grid, Stack, Tooltip, Button, CircularProgress,
 } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import DirectionsBoatIcon from '@mui/icons-material/DirectionsBoat';
 import BusinessIcon from '@mui/icons-material/Business';
 import PersonIcon from '@mui/icons-material/Person';
@@ -139,7 +140,8 @@ function VoyageMiniMap({ originName, destName, waypoints }: {
 // ── Entity detail views ───────────────────────────────────────────────────────
 
 function VesselDetail({ vesselId, onNavigate }: { vesselId: string; onNavigate: (type: EntityType, id: string) => void }) {
-  const { state } = useApp();
+  const { state, generateBoardingReport } = useApp();
+  const [generating, setGenerating] = useState(false);
   const vessel = state.vessels.find(v => v.id === vesselId);
   if (!vessel) return <Typography>Vessel not found</Typography>;
 
@@ -149,6 +151,15 @@ function VesselDetail({ vesselId, onNavigate }: { vesselId: string; onNavigate: 
   const cargo    = cargoManifests.filter(c => c.vesselId === vesselId);
   const tColor   = THREAT_COLOR[vessel.threatLevel] ?? THREAT_COLOR.none;
   const photoUrl = vessel.photoUrl ?? VESSEL_PHOTOS[vessel.cargoType] ?? VESSEL_PHOTOS.unknown;
+
+  const handleGenerateReport = () => {
+    setGenerating(true);
+    // Short delay to give the UI a chance to show the loading state
+    setTimeout(() => {
+      generateBoardingReport(vesselId);
+      setGenerating(false);
+    }, 600);
+  };
 
   return (
     <Box>
@@ -179,6 +190,35 @@ function VesselDetail({ vesselId, onNavigate }: { vesselId: string; onNavigate: 
             {vessel.sankctioned && <SanctionBadge />}
           </Stack>
         </Box>
+      </Box>
+
+      {/* Generate Boarding Report button */}
+      <Box sx={{ mb: 2, display: 'flex', justifyContent: 'flex-end' }}>
+        <Tooltip title="C3 Assistant will compile a full boarding operations report and post a download link in the chat">
+          <span>
+            <Button
+              variant="contained"
+              size="small"
+              startIcon={generating
+                ? <CircularProgress size={14} color="inherit" />
+                : <AutoAwesomeIcon sx={{ fontSize: 16 }} />}
+              disabled={generating}
+              onClick={handleGenerateReport}
+              sx={{
+                background: 'linear-gradient(135deg, #1565C0, #0097A7)',
+                fontSize: '0.75rem',
+                fontWeight: 700,
+                letterSpacing: '0.04em',
+                px: 2,
+                py: 0.75,
+                '&:hover': { background: 'linear-gradient(135deg, #1976D2, #00ACC1)' },
+                '&.Mui-disabled': { opacity: 0.6 },
+              }}
+            >
+              {generating ? 'Generating…' : 'Generate Boarding Report'}
+            </Button>
+          </span>
+        </Tooltip>
       </Box>
 
       {/* Threat score bar */}

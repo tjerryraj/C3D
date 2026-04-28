@@ -146,6 +146,12 @@ export interface RuleRecommendation {
   status: 'pending' | 'accepted' | 'rejected';
 }
 
+export interface C3ReportAttachment {
+  vesselName: string;
+  fileName: string;
+  blobUrl: string;
+}
+
 export interface C3Message {
   id: string;
   role: C3MessageRole;
@@ -153,6 +159,7 @@ export interface C3Message {
   timestamp: string;
   recommendation?: RuleRecommendation;
   triggerType?: 'news' | 'anomaly_cluster' | 'user';
+  report?: C3ReportAttachment;
 }
 
 // ── Entity Intelligence Model ────────────────────────────────────────────────
@@ -255,4 +262,14 @@ export interface AppState {
   demoStep: number;
   darkMode: boolean;
   breakingNewsId: string | null;
+  /** Maps alertId → c3MessageId for alerts that have been investigated */
+  investigatedAlertIds: Record<string, string>;
+  /** When set, the C3 chat opens and scrolls to this message ID */
+  focusC3MessageId: string | null;
+  /** When set, the map flies to this position then resets to null */
+  mapFlyTo: { lat: number; lon: number; zoom?: number } | null;
+  /** MMSI of the background vessel whose detail panel is open (mutually exclusive with selectedVesselId) */
+  selectedBgVesselMmsi: string | null;
+  /** Active map-level vessel filters */
+  vesselFilters: { flags: string[] };
 }
