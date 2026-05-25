@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import {
   Box, Paper, Typography, IconButton, TextField, InputAdornment,
   Avatar, Chip, Button, Tooltip, Badge, Card, CardContent, CardActions, Collapse,
@@ -18,6 +18,7 @@ import DirectionsBoatIcon from '@mui/icons-material/DirectionsBoat';
 import MyLocationIcon from '@mui/icons-material/MyLocation';
 import { format } from 'date-fns';
 import { useApp } from '../../context/AppContext';
+import { useC3Stream } from '../../hooks/useC3Stream';
 import type { C3Message, RuleRecommendation, AnomalyRule, ThreatScenario, ThreatLevel, Vessel } from '../../types';
 import { backgroundVessels } from '../../data/backgroundVessels';
 import type { BgVessel } from '../../data/backgroundVessels';
@@ -131,6 +132,55 @@ function MiniRecommendationCard({ recommendation, messageId }: { recommendation:
           sx={{ fontSize: '0.65rem', py: 0.25, px: 0.75, minWidth: 0 }}>Edit</Button>
       </CardActions>
     </Card>
+  );
+}
+
+// ── Streaming bubble (shown while waiting for LLM response) ──────────────────
+function StreamingBubble({ content }: { content: string }) {
+  const renderContent = (text: string) => text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+    part.startsWith('**') && part.endsWith('**') ? <strong key={i}>{part.slice(2, -2)}</strong> : part
+  );
+  return (
+    <Box sx={{ display: 'flex', flexDirection: 'row', gap: 1, mb: 1.5 }}>
+      <Avatar sx={{ width: 26, height: 26, background: 'linear-gradient(135deg, #29B6F6cc, #29B6F688)', flexShrink: 0, mt: 0.25 }}>
+        <AutoAwesomeIcon sx={{ fontSize: 13 }} />
+      </Avatar>
+      <Box sx={{ flex: 1, maxWidth: '88%' }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 0.35 }}>
+          <Typography variant="caption" fontWeight={700} sx={{ color: '#29B6F6', fontSize: '0.68rem' }}>
+            C3 Assistant
+          </Typography>
+          <Box sx={{ display: 'flex', gap: '3px', alignItems: 'center' }}>
+            {[0, 1, 2].map(i => (
+              <Box key={i} sx={{
+                width: 4, height: 4, borderRadius: '50%', background: '#29B6F6',
+                animation: 'c3pulse 1.2s ease-in-out infinite',
+                animationDelay: `${i * 0.2}s`,
+                '@keyframes c3pulse': {
+                  '0%, 100%': { opacity: 0.3, transform: 'scale(0.8)' },
+                  '50%': { opacity: 1, transform: 'scale(1.2)' },
+                },
+              }} />
+            ))}
+          </Box>
+        </Box>
+        <Paper sx={{
+          p: 1,
+          background: theme => theme.palette.mode === 'dark' ? 'rgba(13,43,69,0.85)' : 'rgba(41,182,246,0.07)',
+          border: theme => theme.palette.mode === 'dark' ? '1px solid rgba(41,182,246,0.18)' : '1px solid rgba(41,182,246,0.25)',
+          borderLeft: '3px solid #29B6F6',
+          borderRadius: '3px 8px 8px 8px',
+        }}>
+          <Typography variant="caption" sx={{ lineHeight: 1.6, fontSize: '0.78rem', whiteSpace: 'pre-wrap' }}>
+            {content
+              ? content.split('\n').map((line, i, arr) => (
+                  <span key={i}>{renderContent(line)}{i < arr.length - 1 && <br />}</span>
+                ))
+              : <span style={{ opacity: 0.4 }}>Thinking…</span>}
+          </Typography>
+        </Paper>
+      </Box>
+    </Box>
   );
 }
 
@@ -310,7 +360,8 @@ const EXPANDED = { width: 620, height: 720 } as const;
 
 // ── Main floating chat ────────────────────────────────────────────────────────
 export default function C3FloatingChat() {
-  const { state, dispatch, sendC3Message, navigateToVessel } = useApp();
+  const { state, dispatch, sendC3Message, commitC3Response, navigateToVessel } = useApp();
+  const { streamingState, isLoading, sendWithStream } = useC3Stream();
 
   const [open, setOpen]           = useState(false);
   const [expanded, setExpanded]   = useState(false);
@@ -392,12 +443,12 @@ export default function C3FloatingChat() {
     }
   }, [open, state.c3Messages.length]);
 
-  // Scroll to bottom when new messages arrive (while open)
+  // Scroll to bottom when new messages arrive or streaming content grows (while open)
   useEffect(() => {
     if (open && messagesEndRef.current && !state.focusC3MessageId) {
       messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
     }
-  }, [state.c3Messages, open, state.focusC3MessageId]);
+  }, [state.c3Messages, streamingState, open, state.focusC3MessageId]);
 
   // React to focusC3MessageId — open panel, scroll to message, highlight it
   useEffect(() => {
@@ -443,9 +494,12 @@ export default function C3FloatingChat() {
     setSuggestionIdx(-1);
   };
 
+  // Snapshot of chat history passed to the LLM (excludes the current in-flight message)
+  const conversationHistory = useMemo(() => state.c3Messages, [state.c3Messages]);
+
   const handleSend = () => {
     const text = input.trim();
-    if (!text) return;
+    if (!text || isLoading) return;
 
     // Handle /findvesselflag command — must be checked before /findvessel
     if (text.toLowerCase().startsWith(FINDVESSELFLAG_PREFIX.toLowerCase())) {
@@ -473,7 +527,12 @@ export default function C3FloatingChat() {
     }
 
     setInput('');
+    // Dispatch user message to state immediately
     sendC3Message(text);
+    // Stream Claude response — onCommit fires when the stream completes
+    sendWithStream(text, state, conversationHistory, (parsed, msgId) => {
+      commitC3Response(msgId, parsed.displayContent, parsed.recommendation);
+    });
   };
 
   const dim = expanded ? EXPANDED : COMPACT;
@@ -751,6 +810,9 @@ export default function C3FloatingChat() {
                 <MiniMessage key={msg.id} msg={msg} highlighted={msg.id === highlightedMsgId} />
               ))
             )}
+            {streamingState && (
+              <StreamingBubble content={streamingState.partialContent} />
+            )}
             <div ref={messagesEndRef} />
           </Box>
 
@@ -759,9 +821,10 @@ export default function C3FloatingChat() {
             <TextField
               fullWidth
               size="small"
-              placeholder="Ask C3 Assistant… or /findvessel · /findvesselflag"
+              placeholder={isLoading ? 'C3 Assistant is responding…' : 'Ask C3 Assistant… or /findvessel · /findvesselflag'}
               value={input}
               inputRef={inputRef}
+              disabled={isLoading}
               onChange={e => setInput(e.target.value)}
               onKeyDown={e => {
                 // /findvesselflag keyboard navigation
@@ -795,8 +858,8 @@ export default function C3FloatingChat() {
               InputProps={{
                 endAdornment: (
                   <InputAdornment position="end">
-                    <IconButton size="small" onClick={handleSend} disabled={!input.trim()}
-                      sx={{ color: input.trim() ? 'primary.main' : 'text.disabled' }}>
+                    <IconButton size="small" onClick={handleSend} disabled={!input.trim() || isLoading}
+                      sx={{ color: input.trim() && !isLoading ? 'primary.main' : 'text.disabled' }}>
                       <SendIcon sx={{ fontSize: 16 }} />
                     </IconButton>
                   </InputAdornment>

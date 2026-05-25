@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useReducer, useCallback, useRef } from 'react';
 import type {
   AppState, Vessel, AnomalyRule, ThreatScenario, AnomalyEvent,
-  NewsArticle, C3Message, ThreatLevel, IncidentEvent,
+  NewsArticle, C3Message, ThreatLevel, IncidentEvent, RuleRecommendation,
 } from '../types';
 import { generateBoardingReportPdf } from '../utils/boardingReportPdf';
 import { initialVessels } from '../data/mockVessels';
@@ -27,6 +27,7 @@ type Action =
   | { type: 'SET_BREAKING_NEWS'; payload: string | null }
   | { type: 'MARK_NEWS_READ'; payload: string }
   | { type: 'ADD_C3_MESSAGE'; payload: C3Message }
+  | { type: 'UPDATE_C3_MESSAGE'; payload: { id: string; updates: Partial<C3Message> } }
   | { type: 'SET_DEMO_RUNNING'; payload: boolean }
   | { type: 'SET_DEMO_STEP'; payload: number }
   | { type: 'SET_SELECTED_VESSEL'; payload: string | null }
@@ -160,6 +161,14 @@ function reducer(state: AppState, action: Action): AppState {
 
     case 'ADD_C3_MESSAGE': return { ...state, c3Messages: [...state.c3Messages, action.payload] };
 
+    case 'UPDATE_C3_MESSAGE':
+      return {
+        ...state,
+        c3Messages: state.c3Messages.map(m =>
+          m.id === action.payload.id ? { ...m, ...action.payload.updates } : m
+        ),
+      };
+
     case 'SET_DEMO_RUNNING': return { ...state, demoRunning: action.payload };
     case 'SET_DEMO_STEP': return { ...state, demoStep: action.payload };
 
@@ -224,6 +233,7 @@ interface AppContextType {
   startDemo: () => void;
   stopDemo: () => void;
   sendC3Message: (text: string) => void;
+  commitC3Response: (id: string, content: string, recommendation?: RuleRecommendation) => void;
   acceptRecommendation: (messageId: string, recommendation: C3Message['recommendation']) => void;
   rejectRecommendation: (messageId: string) => void;
   generateBoardingReport: (vesselId: string) => void;
@@ -443,19 +453,21 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       timestamp: new Date().toISOString(),
     };
     dispatch({ type: 'ADD_C3_MESSAGE', payload: userMsg });
+    // Streaming response is handled by the calling component via useC3Stream.
+    // This function only commits the user-side message to state.
+  }, []);
 
-    setTimeout(() => {
-      const lower = text.toLowerCase();
-      let content = `I am continuously monitoring all vessels in the area of interest. Currently tracking ${initialVessels.length} vessels.\n\nKey observations:\n- **MT GHOST WIND** remains the highest-priority vessel with confirmed AIS spoofing\n- **MT NORTHERN STAR** AIS dark period exceeds 6 hours\n\nDo you want me to run a specific analysis?`;
-      if (lower.includes('piracy')) content = `Current piracy risk assessment: Gulf of Aden (elevated), Gulf of Guinea (moderate).\n\n**FV CORAL SEA** matches a potential piracy mother-ship profile — small vessel, crew nationality inconsistency, night-only high-speed runs near Singapore TSS. Recommend elevated monitoring.`;
-      else if (lower.includes('shadow') || lower.includes('sanction')) content = `Shadow fleet analysis:\n\n**MT NORTHERN STAR** + **MT GHOST WIND** form a confirmed operational cluster.\n- AIS dark/spoofed\n- Sanctioned owners (OFAC)\n- Bandar Abbas origin\n- Prior STS contact confirmed\n\nThis matches OFAC sanctions listing patterns. Recommend alerting relevant maritime authorities.`;
-      else if (lower.includes('cable') || lower.includes('infrastructure')) content = `Cable infrastructure threat analysis:\n\n**MV DEEP SURVEY** and **MT GHOST WIND** are both loitering over the APCN-2 submarine cable route. MV DEEP SURVEY has been AIS dark for 3.5 hours with no NOTAM filed.\n\nI recommend activating the **Hybrid Maritime Threat** scenario and alerting cable operators.`;
-
-      dispatch({
-        type: 'ADD_C3_MESSAGE',
-        payload: { id: `c3_${Date.now()}`, role: 'assistant', content, timestamp: new Date().toISOString() },
-      });
-    }, 1200);
+  const commitC3Response = useCallback((id: string, content: string, recommendation?: RuleRecommendation) => {
+    dispatch({
+      type: 'ADD_C3_MESSAGE',
+      payload: {
+        id,
+        role: 'assistant',
+        content,
+        timestamp: new Date().toISOString(),
+        ...(recommendation ? { recommendation } : {}),
+      },
+    });
   }, []);
 
   const generateBoardingReport = useCallback((vesselId: string) => {
@@ -668,7 +680,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <AppContext.Provider value={{ state, dispatch, startDemo, stopDemo, sendC3Message, acceptRecommendation, rejectRecommendation, generateBoardingReport, investigateAlert, focusInvestigation, navigateToVessel }}>
+    <AppContext.Provider value={{ state, dispatch, startDemo, stopDemo, sendC3Message, commitC3Response, acceptRecommendation, rejectRecommendation, generateBoardingReport, investigateAlert, focusInvestigation, navigateToVessel }}>
       {children}
     </AppContext.Provider>
   );

@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import {
   Box, Typography, Paper, TextField, IconButton, Chip, Button,
   Divider, Avatar, Card, CardContent, CardActions, Tooltip,
@@ -11,6 +11,7 @@ import EditIcon from '@mui/icons-material/Edit';
 import SmartToyIcon from '@mui/icons-material/SmartToy';
 import PersonIcon from '@mui/icons-material/Person';
 import { useApp } from '../../context/AppContext';
+import { useC3Stream } from '../../hooks/useC3Stream';
 import type { C3Message, RuleRecommendation, AnomalyRule, ThreatScenario } from '../../types';
 import { format } from 'date-fns';
 
@@ -169,6 +170,51 @@ function RecommendationCard({
   );
 }
 
+function StreamingBubble({ content }: { content: string }) {
+  const renderContent = (text: string) => text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+    part.startsWith('**') && part.endsWith('**') ? <strong key={i}>{part.slice(2, -2)}</strong> : part
+  );
+  return (
+    <Box sx={{ display: 'flex', flexDirection: 'row', gap: 1.5, mb: 2 }}>
+      <Avatar sx={{ width: 32, height: 32, flexShrink: 0, background: 'linear-gradient(135deg, #1565C0, #0097A7)', mt: 0.5 }}>
+        <AutoAwesomeIcon sx={{ fontSize: 16 }} />
+      </Avatar>
+      <Box sx={{ flex: 1, maxWidth: '85%' }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
+          <Typography variant="caption" fontWeight={700} sx={{ color: '#29B6F6' }}>C3 Assistant</Typography>
+          <Box sx={{ display: 'flex', gap: '3px', alignItems: 'center' }}>
+            {[0, 1, 2].map(i => (
+              <Box key={i} sx={{
+                width: 5, height: 5, borderRadius: '50%', background: '#29B6F6',
+                animation: 'c3pulse 1.2s ease-in-out infinite',
+                animationDelay: `${i * 0.2}s`,
+                '@keyframes c3pulse': {
+                  '0%, 100%': { opacity: 0.3, transform: 'scale(0.8)' },
+                  '50%': { opacity: 1, transform: 'scale(1.2)' },
+                },
+              }} />
+            ))}
+          </Box>
+        </Box>
+        <Paper sx={{
+          p: 1.5,
+          background: 'rgba(13,43,69,0.8)',
+          border: '1px solid rgba(41,182,246,0.2)',
+          borderRadius: '4px 12px 12px 12px',
+        }}>
+          <Typography variant="body2" sx={{ lineHeight: 1.7, fontSize: '0.82rem', whiteSpace: 'pre-wrap' }}>
+            {content
+              ? content.split('\n').map((line, i, arr) => (
+                  <span key={i}>{renderContent(line)}{i < arr.length - 1 && <br />}</span>
+                ))
+              : <span style={{ opacity: 0.4 }}>Thinking…</span>}
+          </Typography>
+        </Paper>
+      </Box>
+    </Box>
+  );
+}
+
 function MessageBubble({ msg }: { msg: C3Message }) {
   const isAssistant = msg.role === 'assistant';
 
@@ -234,78 +280,28 @@ function MessageBubble({ msg }: { msg: C3Message }) {
   );
 }
 
-const CANNED_RESPONSES: Record<string, { content: string; recommendation?: RuleRecommendation }> = {
-  default: {
-    content: `I am continuously monitoring all vessels in the area of interest. Currently tracking ${6} vessels across Red Sea, Gulf of Aden, Gulf of Guinea, and Strait of Malacca operating zones.
-
-Key observations:
-- **MT GHOST WIND** remains the highest-priority vessel with confirmed AIS spoofing and sanctions association
-- **MT NORTHERN STAR** AIS dark period has now exceeded 6 hours with no distress signal
-- **FV OCEAN HUNTER** cargo and crew anomalies remain unexplained
-
-Do you want me to run a specific analysis, or should I continue passive monitoring?`,
-  },
-  piracy: {
-    content: `Current piracy risk assessment for monitored area:
-
-**High-risk zones active:** Gulf of Aden (elevated), Gulf of Guinea (moderate)
-
-**Vessels of concern:**
-1. MV ATLAS DAWN — loitering in HRA, piracy score 62
-2. FV OCEAN HUNTER — small vessel, crew anomaly, possible mother ship profile
-
-Recent IMB reporting indicates uptick in Gulf of Guinea activity using small fishing vessels. I recommend reviewing the Piracy Mother Ship scenario recommendation if you haven't already accepted it.`,
-  },
-  shadow: {
-    content: `Shadow fleet analysis for current monitoring period:
-
-**Primary indicator cluster — Iranian oil evasion network:**
-- MT NORTHERN STAR: AIS dark, Bandar Abbas origin, sanctioned owner, Gabon flag (recent change)
-- MT GHOST WIND: AIS spoofing confirmed, shadow operator, prior STS contact with NORTHERN STAR
-
-This cluster matches the operational signature documented in the OFAC sanctions listing from today's intelligence feed. Recommend alerting relevant maritime authorities if physical interdiction is within mandate.`,
-  },
-};
-
 export default function C3Assistant() {
-  const { state, dispatch } = useApp();
+  const { state, sendC3Message, commitC3Response } = useApp();
+  const { streamingState, isLoading, sendWithStream } = useC3Stream();
   const { c3Messages, vessels, anomalyEvents } = state;
   const [input, setInput] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const pendingRecommendations = c3Messages.filter(m => m.recommendation?.status === 'pending').length;
+  const conversationHistory = useMemo(() => state.c3Messages, [state.c3Messages]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [c3Messages]);
+  }, [c3Messages, streamingState]);
 
   const sendMessage = (text?: string) => {
     const content = text ?? input.trim();
-    if (!content) return;
+    if (!content || isLoading) return;
 
-    const userMsg: C3Message = {
-      id: `user_${Date.now()}`,
-      role: 'user',
-      content,
-      timestamp: new Date().toISOString(),
-    };
-    dispatch({ type: 'ADD_C3_MESSAGE', payload: userMsg });
+    sendC3Message(content);
     setInput('');
-
-    setTimeout(() => {
-      const lower = content.toLowerCase();
-      let response = CANNED_RESPONSES.default;
-      if (lower.includes('piracy')) response = CANNED_RESPONSES.piracy;
-      else if (lower.includes('shadow') || lower.includes('sanction')) response = CANNED_RESPONSES.shadow;
-
-      const assistantMsg: C3Message = {
-        id: `c3_${Date.now()}`,
-        role: 'assistant',
-        content: response.content,
-        timestamp: new Date().toISOString(),
-        recommendation: response.recommendation,
-      };
-      dispatch({ type: 'ADD_C3_MESSAGE', payload: assistantMsg });
-    }, 1200);
+    sendWithStream(content, state, conversationHistory, (parsed, msgId) => {
+      commitC3Response(msgId, parsed.displayContent, parsed.recommendation);
+    });
   };
 
   return (
@@ -379,6 +375,7 @@ export default function C3Assistant() {
         ) : (
           <>
             {c3Messages.map(msg => <MessageBubble key={msg.id} msg={msg} />)}
+            {streamingState && <StreamingBubble content={streamingState.partialContent} />}
             <div ref={messagesEndRef} />
           </>
         )}
@@ -393,7 +390,8 @@ export default function C3Assistant() {
             key={q}
             label={q}
             onClick={() => sendMessage(q)}
-            clickable
+            clickable={!isLoading}
+            disabled={isLoading}
             variant="outlined"
             size="small"
             sx={{ fontSize: '0.68rem' }}
@@ -406,8 +404,9 @@ export default function C3Assistant() {
         <TextField
           fullWidth
           size="small"
-          placeholder="Ask C3 Assistant about current threats, patterns, or request analysis..."
+          placeholder={isLoading ? 'C3 Assistant is responding…' : 'Ask C3 Assistant about current threats, patterns, or request analysis...'}
           value={input}
+          disabled={isLoading}
           onChange={e => setInput(e.target.value)}
           onKeyDown={e => e.key === 'Enter' && !e.shiftKey && (e.preventDefault(), sendMessage())}
           multiline
@@ -422,7 +421,7 @@ export default function C3Assistant() {
           <span>
             <IconButton
               onClick={() => sendMessage()}
-              disabled={!input.trim()}
+              disabled={!input.trim() || isLoading}
               color="primary"
               sx={{ border: '1px solid', borderColor: 'primary.main', borderRadius: 2 }}
             >

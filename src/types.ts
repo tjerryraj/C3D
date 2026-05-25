@@ -241,6 +241,17 @@ export interface VoyageRecord {
 
 export type EntityType = 'vessel' | 'company' | 'crew' | 'cargo' | 'voyage';
 
+export interface C3StreamingState {
+  messageId: string;
+  partialContent: string;
+  isStreaming: boolean;
+}
+
+export interface C3ParsedResponse {
+  displayContent: string;
+  recommendation?: RuleRecommendation;
+}
+
 export interface DemoStep {
   id: string;
   delayMs: number;
